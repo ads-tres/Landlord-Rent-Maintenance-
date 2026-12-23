@@ -89,6 +89,9 @@ class AdminController extends Controller
         if ($user?->isAdmin()) {
             return back()->withErrors(['phone' => __('admin.landlord_is_admin')]);
         }
+        if ($user?->isMember()) {
+            return back()->withErrors(['phone' => __('admin.landlord_is_member')]);
+        }
 
         $user ??= new User(['phone' => $data['phone'], 'role' => User::ROLE_LANDLORD]);
         $user->fill([

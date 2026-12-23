@@ -36,7 +36,8 @@ class LeaseResource extends JsonResource
                 $this->relationLoaded('tenant') && $this->relationLoaded('landlord') && $this->relationLoaded('unit'),
                 fn () => LeaseAgreement::blanks($this->resource),
             ),
-            'documents' => $this->whenLoaded('attachments', fn () => $this->attachments
+            // The signed lease shows ID numbers, which caretakers don't see.
+            'documents' => $this->whenLoaded('attachments', fn () => $request->user()?->isCaretaker() ? [] : $this->attachments
                 ->map(fn ($a) => ['id' => $a->id, 'url' => url("/api/v1/attachments/{$a->id}")])->values()),
             'status' => $this->status,
             'move_out' => $this->moveOut ? ['id' => $this->moveOut->id, 'status' => $this->moveOut->status] : null,

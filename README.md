@@ -447,8 +447,21 @@ A landlord can invite up to 5 caretakers by phone number (`GET|POST /team`, `DEL
   - listings
   - voiding payments and deleting meters, bills or equipment
 - **Settings:** caretakers can't change rent reminders or online rent.
+- **ID numbers:** caretakers never get a saved tenant ID number, or photos of the signed lease (which show it). They can type one when adding a tenant, but not change it later.
 - **Attribution:** payments store `recorded_by` and repairs store `handled_by`. Resources show `recorded_by_name` and `handled_by_name` when a caretaker did it. Landlords on Telegram are told about payments their caretaker logs.
 - **Removing a caretaker:** signs them out on every device and blocks their login. Inviting them again restores access.
+
+## Second owner
+
+A landlord can share their account with one other owner, such as a husband, wife or business partner: `POST /team` with `role: co_owner`. The second owner logs in with their own phone and SMS code.
+
+- **Rights:** everything the main owner can do with homes, tenants, leases, payments, expenses, reports and caretakers. `User::landlordId()` and `actingLandlord()` return the main owner.
+- **Main owner only:** closing the account, the bank account for online rent (`CoOwnerLimits::MAIN_OWNER_ONLY`), and adding or removing the second owner (403 from `TeamController`).
+- **Papers:** leases, receipts, letters and reports stay in the main owner's name.
+- **Alerts:** both owners get landlord alerts, each on their own phone and Telegram.
+- **Attribution:** `recorded_by_name` and `handled_by_name` show the second owner's name when they did it.
+- **Phone numbers:** a number that already has its own landlord account can't be added. Moving someone from caretaker to second owner means removing them first.
+- **Removing them** signs them out, stops their alerts and blocks their login.
 
 ## Telegram bot
 

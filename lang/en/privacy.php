@@ -5,19 +5,19 @@
 // and Consent::PRIVACY_NOTICE_VERSION too.
 return [
     'title' => 'Privacy notice',
-    'updated' => 'Version 2026-12 · draft pending legal review',
+    'updated' => 'Version 2026-12-24 · draft pending legal review',
     'sections' => [
         ['h' => 'Who we are', 'p' => ':app helps landlords keep records of leases, rent and repairs. The landlord decides what is recorded about their tenants; we store it for them.'],
         ['h' => 'What we store', 'p' => [
-            'About landlords and caretakers: name, phone number, address and ID number if given for the lease, settings, and the bank account number if online rent is switched on.',
+            'About landlords, second owners and caretakers: name, phone number, address and ID number if given for the lease, settings, and the bank account number if online rent is switched on.',
             'About tenants: name, phone number, address, ID number if the lease needs it, lease details, payments, how much rent was paid on time, repair requests with photos or voice messages, messages sent, and notes the landlord writes.',
             'About people who apply to rent a home: name, phone number, number of people in the household, move-in date and message.',
         ]],
         ['h' => 'Why', 'p' => 'To keep rent and lease records, send receipts and reminders, take online rent, handle repairs and choose a tenant. We do not sell data or use it for advertising.'],
         ['h' => 'Where it is stored', 'p' => 'On servers located in Ethiopia. ID numbers and bank account numbers are encrypted. Some messages also pass through services outside Ethiopia, listed below.'],
         ['h' => 'Who can see it', 'p' => [
-            'The landlord who recorded it.',
-            'A caretaker, if the landlord adds one. Caretakers can see tenants\' details, including the ID number, their leases, payments and repairs, and applications to rent. They cannot see the landlord\'s private notes about a tenant.',
+            'The landlord who recorded it, and a second owner if the landlord adds one. A second owner sees everything about the homes and tenants that the landlord sees.',
+            'A caretaker, if the landlord adds one. Caretakers can see tenants\' details, their leases, payments and repairs, and applications to rent. They cannot see a saved ID number, photos of the signed lease, or the landlord\'s private notes about a tenant.',
             'Our own staff, only to set up a landlord\'s account, fix a problem or obey the law.',
             'Anyone who has the private link to a receipt, tenant page or deposit statement. Do not share these links.',
         ]],

@@ -60,7 +60,12 @@ class TenantController extends Controller
     public function update(TenantRequest $request, Tenant $tenant): TenantResource
     {
         Gate::authorize('update', $tenant);
-        $tenant->update(Arr::only($request->validated(), ['full_name', 'phone', 'id_number', 'address', 'reminders_opt_out']));
+        $fields = ['full_name', 'phone', 'address', 'reminders_opt_out'];
+        // A caretaker can't see the saved ID number, so they can't replace it either.
+        if (! $request->user()->isCaretaker()) {
+            $fields[] = 'id_number';
+        }
+        $tenant->update(Arr::only($request->validated(), $fields));
 
         return new TenantResource($tenant);
     }

@@ -15,7 +15,7 @@ class AccountController extends Controller
     /** GET /account/export — a ZIP of CSV files. */
     public function export(Request $request, AccountExport $export): Response
     {
-        $path = $export->write($request->user());
+        $path = $export->write($request->user()->actingLandlord());
 
         return response()->download($path, sprintf('%s-data-%s.zip', str(config('app.name'))->slug(), now()->toDateString()), [
             'Content-Type' => 'application/zip',

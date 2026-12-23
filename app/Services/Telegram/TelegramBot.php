@@ -123,7 +123,7 @@ class TelegramBot
         TelegramLink::query()->updateOrCreate(
             ['linkable_type' => $landlord->getMorphClass(), 'linkable_id' => $landlord->id],
             [
-                'landlord_id' => $landlord->id,
+                'landlord_id' => $landlord->landlordId(),
                 'chat_id' => $chatId,
                 'telegram_user_id' => $from['id'] ?? null,
                 'locale' => $landlord->locale ?: 'am',

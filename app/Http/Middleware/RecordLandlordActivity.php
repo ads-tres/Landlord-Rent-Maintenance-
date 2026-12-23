@@ -20,8 +20,8 @@ class RecordLandlordActivity
         $response = $next($request);
 
         $user = $request->user();
-        // A caretaker's work counts as their landlord using the app.
-        if ($user instanceof User && in_array($user->role, [User::ROLE_LANDLORD, User::ROLE_CARETAKER], true)) {
+        // A caretaker's or second owner's work counts as their landlord using the app.
+        if ($user instanceof User && in_array($user->role, [User::ROLE_LANDLORD, User::ROLE_CARETAKER, User::ROLE_CO_OWNER], true)) {
             $day = now()->toDateString();
             $landlordId = $user->landlordId();
             Cache::remember("activity:{$landlordId}:{$day}", now()->endOfDay(), function () use ($landlordId, $day) {

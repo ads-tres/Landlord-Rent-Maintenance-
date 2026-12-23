@@ -24,6 +24,14 @@ class User extends Authenticatable
 
     public const MAX_CARETAKERS = 5;
 
+    /**
+     * Shares a landlord's account (a husband or wife, a business partner) with their own login.
+     * Same rights over the homes; CoOwnerLimits lists what stays with the main owner.
+     */
+    public const ROLE_CO_OWNER = 'co_owner';
+
+    public const MAX_CO_OWNERS = 1;
+
     /** Runs the pilot: admin panel only, never sees the landlord API data of others. */
     public const ROLE_ADMIN = 'admin';
 
@@ -48,7 +56,7 @@ class User extends Authenticatable
         ];
     }
 
-    /** The landlord whose data this user works on: themself, or the employer for a caretaker. */
+    /** The landlord whose data this user works on: themself, or the main owner for a caretaker or second owner. */
     public function landlordId(): int
     {
         return $this->landlord_id ?? $this->id;
@@ -59,7 +67,18 @@ class User extends Authenticatable
         return $this->role === self::ROLE_CARETAKER;
     }
 
-    /** The landlord a caretaker works for. */
+    public function isCoOwner(): bool
+    {
+        return $this->role === self::ROLE_CO_OWNER;
+    }
+
+    /** Works in someone else's account: a caretaker or the second owner. */
+    public function isMember(): bool
+    {
+        return $this->isCaretaker() || $this->isCoOwner();
+    }
+
+    /** The landlord a caretaker works for, or the main owner for a second owner. */
     public function employer(): BelongsTo
     {
         return $this->belongsTo(self::class, 'landlord_id');
@@ -68,13 +87,27 @@ class User extends Authenticatable
     /** The landlord in whose name this user acts (settings, online rent, sender name). */
     public function actingLandlord(): self
     {
-        return $this->isCaretaker() && $this->employer ? $this->employer : $this;
+        return $this->isMember() && $this->employer ? $this->employer : $this;
     }
 
     /** A landlord's caretakers. */
     public function team(): HasMany
     {
         return $this->hasMany(self::class, 'landlord_id')->where('role', self::ROLE_CARETAKER);
+    }
+
+    /** The second owner, if the landlord added one. */
+    public function coOwners(): HasMany
+    {
+        return $this->hasMany(self::class, 'landlord_id')->where('role', self::ROLE_CO_OWNER);
+    }
+
+    /** Everyone with access to this landlord's account: caretakers and the second owner. */
+    public function members(): HasMany
+    {
+        return $this->hasMany(self::class, 'landlord_id')
+            ->whereIn('role', [self::ROLE_CARETAKER, self::ROLE_CO_OWNER])
+            ->whereNull('removed_at');
     }
 
     public function devices(): HasMany

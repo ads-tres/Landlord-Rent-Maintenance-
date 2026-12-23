@@ -49,7 +49,7 @@ class OnboardingController extends Controller
     /** POST /onboarding/dismiss — hide the checklist from Home. */
     public function dismiss(Request $request): JsonResponse
     {
-        $request->user()->forceFill(['onboarding_dismissed_at' => now()])->save();
+        $request->user()->actingLandlord()->forceFill(['onboarding_dismissed_at' => now()])->save();
 
         return $this->show($request);
     }
