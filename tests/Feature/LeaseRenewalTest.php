@@ -72,6 +72,25 @@ class LeaseRenewalTest extends TestCase
         $this->getJson("/api/v1/leases/{$this->lease->id}")->assertJsonPath('data.rent_changes.0.new_rent', 1_100_000);
     }
 
+    public function test_renewal_cannot_raise_the_rent_within_a_year_of_the_last_increase(): void
+    {
+        $this->actingAsLandlord($this->landlord);
+        $this->postJson("/api/v1/leases/{$this->lease->id}/rent-change", [
+            'new_rent' => 1_050_000, 'effective_date' => '2026-06-01', 'tenant_agreed' => true,
+        ])->assertOk();
+
+        $this->getJson("/api/v1/leases/{$this->lease->id}/renewal-check")->assertOk()
+            ->assertJsonPath('data.current_rent', 1_050_000)
+            ->assertJsonPath('data.max_rent', 1_050_000);
+        $this->postJson("/api/v1/leases/{$this->lease->id}/renew", ['new_end_date' => '2028-12-31', 'new_rent' => 1_100_000])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.new_rent.0', fn (string $m) => str_contains($m, '1 June 2027'));
+
+        // Renewing at the same rent still works, and the rent can go up once the year has passed.
+        $this->postJson("/api/v1/leases/{$this->lease->id}/renew", ['new_end_date' => '2028-12-31'])->assertCreated();
+        $this->postJson("/api/v1/leases/{$this->lease->id}/rent-change", ['new_rent' => 1_100_000, 'effective_date' => '2027-06-01'])->assertOk();
+    }
+
     public function test_same_or_lower_rent_and_quiet_renewal(): void
     {
         $this->actingAsLandlord($this->landlord);

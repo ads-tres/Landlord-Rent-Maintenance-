@@ -120,7 +120,8 @@ class LeaseController extends Controller
 
     /**
      * POST /leases/{id}/rent-change — refused above the yearly cap (Proclamation 1320/2024,
-     * 11.5% for 2026/27). Unpaid charges from the effective month are repriced.
+     * 11.5% for 2026/27) or within twelve months of another increase. Unpaid charges from the
+     * effective month are repriced.
      */
     public function rentChange(RentChangeRequest $request, Lease $lease): LeaseResource
     {
@@ -145,10 +146,16 @@ class LeaseController extends Controller
         // An increase needs written notice, unless the tenant agreed to it in writing.
         $increase = $newRent > $oldRent;
         $agreed = $request->boolean('tenant_agreed');
+        $calendar = $request->user()->actingLandlord()->calendar_pref ?: DateDisplay::GREGORIAN;
+        if ($increase && ($next = $this->rules->nextIncreaseDate($lease, $effective))->greaterThan($effective)) {
+            throw ValidationException::withMessages(['effective_date' => __('leases.once_a_year', [
+                'date' => DateDisplay::date($next, app()->getLocale(), $calendar),
+            ])]);
+        }
         if ($increase && ! $agreed && $effective->lessThan($this->rules->earliestIncreaseDate())) {
             throw ValidationException::withMessages(['effective_date' => __('leases.short_notice', [
                 'days' => $this->rules->noticeDays(),
-                'date' => DateDisplay::date($this->rules->earliestIncreaseDate(), app()->getLocale(), $request->user()->actingLandlord()->calendar_pref ?: DateDisplay::GREGORIAN),
+                'date' => DateDisplay::date($this->rules->earliestIncreaseDate(), app()->getLocale(), $calendar),
             ])]);
         }
 

@@ -47,6 +47,12 @@ class LeaseRenewer
             ])]);
         }
 
+        if ($newRent > $oldRent && ($next = $this->rules->nextIncreaseDate($lease, $rentFrom))->greaterThan($rentFrom)) {
+            throw ValidationException::withMessages(['new_rent' => __('leases.once_a_year', [
+                'date' => DateDisplay::date($next, app()->getLocale(), $lease->landlord?->calendar_pref ?: DateDisplay::GREGORIAN),
+            ])]);
+        }
+
         return DB::transaction(function () use ($lease, $newEnd, $newRent, $oldRent, $rentFrom) {
             $renewal = new LeaseRenewal([
                 'lease_id' => $lease->id,

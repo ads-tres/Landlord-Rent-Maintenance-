@@ -132,6 +132,48 @@ class RentChangeTest extends TestCase
             ->assertJsonPath('data.rent_changes.0.upcoming', true);
     }
 
+    public function test_the_rent_can_only_go_up_once_in_twelve_months(): void
+    {
+        $this->lease->update(['end_date' => '2030-06-30']);
+        $url = "/api/v1/leases/{$this->lease->id}/rent-change";
+        $this->postJson($url, ['new_rent' => 1_050_000, 'effective_date' => '2027-09-01'])->assertOk();
+
+        // Too soon after the last increase, even within the cap and with the tenant's agreement.
+        $this->postJson($url, ['new_rent' => 1_100_000, 'effective_date' => '2028-08-31', 'tenant_agreed' => true])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.effective_date.0', fn (string $m) => str_contains($m, '1 September 2028'));
+
+        // Too soon before one that is already planned.
+        $this->postJson($url, ['new_rent' => 1_040_000, 'effective_date' => '2027-08-10'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('effective_date');
+        $this->assertDatabaseCount('rent_changes', 1);
+
+        $this->postJson($url, ['new_rent' => 1_100_000, 'effective_date' => '2028-09-01'])->assertOk();
+    }
+
+    public function test_a_decrease_neither_needs_nor_starts_the_twelve_months(): void
+    {
+        $url = "/api/v1/leases/{$this->lease->id}/rent-change";
+        $this->postJson($url, ['new_rent' => 900_000, 'effective_date' => '2027-08-10'])->assertOk();
+        $this->postJson($url, ['new_rent' => 950_000, 'effective_date' => '2027-09-10'])->assertOk();
+        $this->postJson($url, ['new_rent' => 900_000, 'effective_date' => '2027-10-10'])->assertOk();
+
+        // Going down in between does not make room for a second increase.
+        $this->postJson($url, ['new_rent' => 950_000, 'effective_date' => '2027-11-10'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('effective_date');
+    }
+
+    public function test_cancelling_a_planned_increase_makes_room_for_another(): void
+    {
+        $url = "/api/v1/leases/{$this->lease->id}";
+        $this->postJson("$url/rent-change", ['new_rent' => 1_050_000, 'effective_date' => '2027-09-01'])->assertOk();
+        $this->deleteJson("$url/rent-changes/".RentChange::query()->sole()->id)->assertOk();
+
+        $this->postJson("$url/rent-change", ['new_rent' => 1_100_000, 'effective_date' => '2027-10-01'])->assertOk();
+    }
+
     public function test_the_tenant_is_told_and_reminded_a_week_before(): void
     {
         $this->lease->landlord->update(['locale' => 'en', 'name' => 'Abebe']);
