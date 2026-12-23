@@ -10,6 +10,8 @@
         .card { background:#fff; border:1px solid #e1e5e2; border-radius:14px; padding:20px; }
         h1 { font-size:1.5rem; margin:0 0 4px; }
         h2 { font-size:1.1rem; margin:20px 0 6px; }
+        ul { margin:0; padding-inline-start:20px; }
+        li { margin:0 0 6px; }
         .muted { color:#5b6661; font-size:.9rem; }
         a { color:#0f6e4f; }
     </style>
@@ -22,8 +24,19 @@
         <p class="muted">{{ __('privacy.updated') }}</p>
         @foreach (__('privacy.sections') as $section)
             <h2>{{ $section['h'] }}</h2>
-            <p>{{ $section['p'] }}</p>
+            @if (is_array($section['p']))
+                <ul>
+                    @foreach ($section['p'] as $item)
+                        <li>{{ $item }}</li>
+                    @endforeach
+                </ul>
+            @else
+                <p>{{ str_replace(':app', config('app.name'), $section['p']) }}</p>
+            @endif
         @endforeach
+        @if (filled(config('app.privacy_contact')))
+            <p>{{ __('privacy.contact_us', ['contact' => config('app.privacy_contact')]) }}</p>
+        @endif
     </div>
 </div>
 </body>

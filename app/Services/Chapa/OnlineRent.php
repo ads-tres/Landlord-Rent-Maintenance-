@@ -147,7 +147,6 @@ class OnlineRent
             $this->receipts->send($payment, $locale);
             $payment->loadMissing(['tenant' => fn ($q) => $q->withoutGlobalScopes(), 'lease' => fn ($q) => $q->withoutGlobalScopes()->with(['unit' => fn ($u) => $u->withoutGlobalScopes()])]);
             app(SmsNotifier::class)->toLandlord($landlord, SmsMessage::KIND_ONLINE_PAYMENT, __('chapa.landlord_paid', [
-                'tenant' => $payment->tenant?->full_name,
                 'amount' => ReceiptData::birr($payment->amount, $locale),
                 'unit' => $payment->lease?->unit?->label,
             ], $locale), $payment);

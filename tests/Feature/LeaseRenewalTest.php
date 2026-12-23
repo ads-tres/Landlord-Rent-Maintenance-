@@ -117,7 +117,7 @@ class LeaseRenewalTest extends TestCase
 
         $this->travelTo('2026-11-01 09:00'); // 60 days before
         $this->artisan('leases:renewal-reminders')->expectsOutput('Sent 1 renewal reminder(s).');
-        Http::assertSent(fn ($r) => str_contains((string) $r['text'], 'Lease ending in 60 days: Almaz Tesfaye, Room 1 at Bole Compound, ends 31 December 2026.'));
+        Http::assertSent(fn ($r) => str_contains((string) $r['text'], 'Lease ending in 60 days: Room 1 at Bole Compound, ends 31 December 2026.'));
         $this->artisan('leases:renewal-reminders')->expectsOutput('Sent 0 renewal reminder(s).');
 
         $this->travelTo('2026-12-01 09:00'); // 30 days before

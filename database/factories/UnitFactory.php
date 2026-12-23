@@ -14,7 +14,7 @@ class UnitFactory extends Factory
         return [
             'property_id' => Property::factory(),
             'landlord_id' => fn (array $attrs) => Property::withoutGlobalScopes()->find($attrs['property_id'])->landlord_id,
-            'label' => 'Room '.fake()->unique()->numberBetween(1, 999),
+            'label' => 'Room '.fake()->unique()->numberBetween(100, 99999),
             'bedrooms' => fake()->numberBetween(0, 3),
             'status' => Unit::STATUS_VACANT,
         ];

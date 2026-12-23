@@ -2,7 +2,7 @@
 
 return [
     'too_early' => 'ውል ማደስ የሚቻለው ከማብቃቱ በፊት ባሉት የመጨረሻ :days ቀናት ውስጥ ነው።',
-    'reminder' => 'በ:days ቀናት የሚያበቃ ውል፦ :tenant፣ :unit (:property)፣ የሚያበቃው :date። ለማደስ ወይም መልቀቁን ለማቀድ መተግበሪያውን ይክፈቱ።',
+    'reminder' => 'በ:days ቀናት የሚያበቃ ውል፦ :unit (:property)፣ የሚያበቃው :date። ለማደስ ወይም መልቀቁን ለማቀድ መተግበሪያውን ይክፈቱ።',
     'addendum' => [
         'title' => 'የውል ማደሻ ተጨማሪ ስምምነት',
         'intro' => 'ይህ ተጨማሪ ስምምነት በ:landlord (አከራይ) እና በ:tenant (ተከራይ) መካከል ለ:place የተደረገውንና :start የጀመረውን ውል ያድሳል።',

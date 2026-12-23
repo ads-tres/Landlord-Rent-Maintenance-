@@ -2,7 +2,7 @@
 
 return [
     'too_early' => 'A lease can be renewed in the last :days days before it ends.',
-    'reminder' => 'Lease ending in :days days: :tenant, :unit at :property, ends :date. Open the app to renew it or plan the move-out.',
+    'reminder' => 'Lease ending in :days days: :unit at :property, ends :date. Open the app to renew it or plan the move-out.',
     'addendum' => [
         'title' => 'Lease renewal addendum',
         'intro' => 'This addendum renews the lease between :landlord (landlord) and :tenant (tenant) for :place, which started on :start.',

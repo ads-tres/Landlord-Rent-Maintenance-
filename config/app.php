@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // A phone number or email shown on the privacy page for questions about personal data.
+    'privacy_contact' => env('PRIVACY_CONTACT'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

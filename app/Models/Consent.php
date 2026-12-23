@@ -11,7 +11,7 @@ class Consent extends Model
 {
     use BelongsToLandlord;
 
-    public const PRIVACY_NOTICE_VERSION = '2026-11';
+    public const PRIVACY_NOTICE_VERSION = '2026-12';
 
     protected $fillable = ['tenant_id', 'kind', 'notice_version', 'locale', 'given_at'];
 
