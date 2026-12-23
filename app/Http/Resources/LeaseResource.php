@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Lease;
+use App\Services\Leases\LeaseAgreement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,8 +28,21 @@ class LeaseResource extends JsonResource
             'due_day' => $this->due_day,
             'due_calendar' => $this->due_calendar,
             'condition_notes' => $this->condition_notes,
+            'extra_terms' => $this->extra_terms,
             'registered_at' => $this->registered_at?->toDateString(),
+            'registration_number' => $this->registration_number,
+            'registration_office' => $this->registration_office,
+            'agreement_blanks' => $this->when(
+                $this->relationLoaded('tenant') && $this->relationLoaded('landlord') && $this->relationLoaded('unit'),
+                fn () => LeaseAgreement::blanks($this->resource),
+            ),
+            'documents' => $this->whenLoaded('attachments', fn () => $this->attachments
+                ->map(fn ($a) => ['id' => $a->id, 'url' => url("/api/v1/attachments/{$a->id}")])->values()),
             'status' => $this->status,
+            'move_out' => $this->moveOut ? ['id' => $this->moveOut->id, 'status' => $this->moveOut->status] : null,
+            'pay_url' => $this->status === Lease::STATUS_ACTIVE && $request->user()?->actingLandlord()->acceptsOnlineRent() ? $this->payUrl() : null,
+            'portal_url' => $this->portalUrl(),
+            'repair_url' => $this->status === Lease::STATUS_ACTIVE ? $this->repairUrl() : null,
             'days_until_end' => $this->status === Lease::STATUS_ACTIVE
                 ? (int) today()->diffInDays($this->end_date, false)
                 : null,
@@ -61,6 +75,10 @@ class LeaseResource extends JsonResource
                     'new_rent' => $c->new_rent,
                     'effective_date' => $c->effective_date->toDateString(),
                     'cap_percent' => (float) $c->cap_percent,
+                    'notice_days' => $c->notice_days,
+                    'tenant_agreed' => (bool) $c->tenant_agreed,
+                    'notified_at' => $c->notified_at,
+                    'upcoming' => $c->effective_date->isAfter(today()),
                 ])),
             'created_at' => $this->created_at,
         ];

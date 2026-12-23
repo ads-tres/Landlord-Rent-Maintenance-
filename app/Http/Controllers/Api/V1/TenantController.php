@@ -20,6 +20,7 @@ class TenantController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $tenants = Tenant::query()
+            ->with('telegramLink')
             ->when($request->string('q')->trim()->value(), function ($query, string $q) {
                 $query->where(fn ($w) => $w->where('full_name', 'like', "%{$q}%")->orWhere('phone', 'like', "%{$q}%"));
             })
@@ -59,7 +60,7 @@ class TenantController extends Controller
     public function update(TenantRequest $request, Tenant $tenant): TenantResource
     {
         Gate::authorize('update', $tenant);
-        $tenant->update(Arr::only($request->validated(), ['full_name', 'phone', 'id_number', 'address']));
+        $tenant->update(Arr::only($request->validated(), ['full_name', 'phone', 'id_number', 'address', 'reminders_opt_out']));
 
         return new TenantResource($tenant);
     }
@@ -73,6 +74,9 @@ class TenantController extends Controller
             Response::HTTP_CONFLICT,
             __('api.tenant_has_active_lease'),
         );
+
+        // Payments are income records the landlord needs for tax; remove personal details instead.
+        abort_if($tenant->payments()->exists(), Response::HTTP_CONFLICT, __('api.tenant_has_payments'));
 
         $tenant->delete();
 
