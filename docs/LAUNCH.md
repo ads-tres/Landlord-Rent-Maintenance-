@@ -71,7 +71,7 @@ Ask an Ethiopian lawyer to read, in Amharic and English:
 - [ ] Turn off the data connection, log a payment and a repair, then turn it back on: both sync
 - [ ] `docs/incident-response.md` has real names and phone numbers
 
-## 7. The pilot (5–10 landlords, about 6 weeks)
+## 7. The pilot (7 landlords, 8 weeks each)
 
 - **Who:** small landlords in Addis with 2–15 units, at least two who use a caretaker, and at least two who
   get rent by Telebirr.
@@ -82,7 +82,9 @@ Ask an Ethiopian lawyer to read, in Amharic and English:
   (`lib/features/payments/domain/payment_sms.dart`) where it misses.
 - **Watch weekly in Admin:** active landlords, SMS sent and failed, SMS cost, and errors in
   `storage/logs/laravel.log`.
-- **Ask after 2 and 6 weeks:** what they still do on paper, what confused them, and whether tenants
+- **Start two landlords first** and the other five two weeks later, once the first two can log rent
+  without help. The whole pilot then takes 10 weeks.
+- **Ask after 4 and 8 weeks:** what they still do on paper, what confused them, and whether tenants
   replied to the texts.
 
 ## 8. Known limits at launch
