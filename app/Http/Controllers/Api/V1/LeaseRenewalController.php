@@ -26,6 +26,8 @@ class LeaseRenewalController extends Controller
         Gate::authorize('view', $lease);
         $from = CarbonImmutable::parse($lease->end_date)->addDay();
         $rent = $schedule->rentFor($lease, $from->format('Y-m'));
+        $nextIncrease = $rules->nextIncreaseDate($lease, $from);
+        $tooSoon = $nextIncrease->greaterThan($from);
 
         return response()->json(['data' => [
             'current_end_date' => $lease->end_date->toDateString(),
@@ -33,7 +35,9 @@ class LeaseRenewalController extends Controller
             'rent_from' => $from->toDateString(),
             'current_rent' => $rent,
             // No increase if the rent went up less than a year before.
-            'max_rent' => $rules->nextIncreaseDate($lease, $from)->greaterThan($from) ? $rent : $rules->maxAllowedRent($rent),
+            'max_rent' => $tooSoon ? $rent : $rules->maxAllowedRent($rent),
+            // Set only when an increase at renewal is too soon: the first day the rent may go up.
+            'next_increase_date' => $tooSoon ? $nextIncrease->toDateString() : null,
             'cap_percent' => $rules->capPercent(),
             'can_renew_from' => CarbonImmutable::parse($lease->end_date)->subDays(LeaseRenewer::MAX_DAYS_BEFORE_END)->toDateString(),
             // How the tenant has paid, to weigh up before renewing.

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
@@ -19,6 +20,12 @@ final class DateDisplay
         }
 
         return CarbonImmutable::parse($date)->locale($locale)->isoFormat('D MMMM YYYY');
+    }
+
+    /** A date in a message to this user: the app's language, their landlord's calendar. */
+    public static function forUser(DateTimeInterface|string $date, ?User $user): string
+    {
+        return self::date($date, app()->getLocale(), $user?->actingLandlord()->calendar_pref ?: self::GREGORIAN);
     }
 
     /**

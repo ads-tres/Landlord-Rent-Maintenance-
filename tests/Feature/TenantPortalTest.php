@@ -67,6 +67,7 @@ class TenantPortalTest extends TestCase
             ->assertSee('Room 1 · Bole Compound')
             ->assertSee('Overdue')
             ->assertSee('Br 20,000')
+            ->assertSeeInOrder(['Rent for October 2026', 'Was due 1 October 2026', 'Br 10,000', 'Rent for November 2026', 'Br 10,000', 'Next payment'])
             ->assertSee('Rent for December 2026')
             ->assertSee('Telebirr')
             ->assertSee('/r/', false)

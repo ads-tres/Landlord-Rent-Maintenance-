@@ -18,6 +18,7 @@
         .big { font-size:1.8rem; font-weight:700; }
         .due { color:#b42318; }
         .row { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #eef1ef; }
+        .amount { white-space:nowrap; }
         .row:last-child { border-bottom:0; }
         .btn { display:block; text-align:center; margin-top:12px; background:#0f6e4f; color:#fff; border:0; border-radius:10px; padding:14px; font:inherit; font-weight:600; text-decoration:none; width:100%; box-sizing:border-box; }
         .ok { background:#e7f4ee; color:#0a5139; border-radius:10px; padding:12px; font-weight:600; margin-bottom:14px; }
@@ -54,14 +55,21 @@
             @if ($p['balance_raw'] > 0)
                 <div class="muted">{{ __('portal.overdue', [], $l) }}</div>
                 <div class="big due">{{ $p['balance'] }}</div>
+                @foreach ($p['overdue'] as $c)
+                    <div class="row">
+                        <span>{{ $c['label'] }}<br><span class="muted">{{ __('portal.was_due_on', ['date' => $c['date']], $l) }}</span></span>
+                        <strong class="due amount">{{ $c['amount'] }}</strong>
+                    </div>
+                @endforeach
             @else
                 <div class="muted">{{ __('portal.balance', [], $l) }}</div>
-                <div class="big">{{ __('portal.all_paid', [], $l) }}</div>
+                <div class="big">{{ __('portal.nothing_overdue', [], $l) }}</div>
             @endif
             @if ($p['next_due'])
-                <div class="row" style="margin-top:8px">
+                <div class="muted" style="margin-top:12px">{{ __('portal.next_payment', [], $l) }}</div>
+                <div class="row">
                     <span>{{ $p['next_due']['label'] }}<br><span class="muted">{{ __('portal.due_on', ['date' => $p['next_due']['date']], $l) }}</span></span>
-                    <strong>{{ $p['next_due']['amount'] }}</strong>
+                    <strong class="amount">{{ $p['next_due']['amount'] }}</strong>
                 </div>
             @endif
             @if ($p['pay_url'])
