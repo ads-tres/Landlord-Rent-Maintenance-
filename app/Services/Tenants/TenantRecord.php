@@ -12,9 +12,11 @@ use Illuminate\Support\Collection;
  * How a tenant has paid rent, across all their leases with this landlord.
  *
  * - Only rent charges already due count.
- * - On time: fully paid by the due date (payments made ahead count from their date).
- * - Late: fully paid after the due date; days late run to the payment that cleared it.
- * - Unpaid: still owing after the due date.
+ * - On time: fully paid within GRACE_DAYS of the due date (or ahead).
+ * - Late: fully paid after that; days late run from the due date to the payment that cleared it.
+ * - Unpaid: still owing after the grace days. Before that the month doesn't count either way,
+ *   but what is owed is still in "outstanding".
+ * The grace days are only for this record: due dates, reminders and arrears don't use them.
  * - Rating: "new" with fewer than 3 charges due; "good" at 90%+ on time and no unpaid month;
  *   "fair" at 70%+; otherwise "poor".
  */
@@ -22,12 +24,14 @@ class TenantRecord
 {
     public const MIN_CHARGES = 3;
 
+    public const GRACE_DAYS = 5;
+
     public function build(Tenant $tenant): array
     {
         $today = CarbonImmutable::today();
         $leases = $tenant->leases()->where('status', '!=', Lease::STATUS_DRAFT)->get();
 
-        $charges = Charge::query()
+        $due = Charge::query()
             ->whereIn('lease_id', $leases->pluck('id'))
             ->where('type', 'rent')
             ->whereDate('due_date', '<=', $today)
@@ -36,6 +40,7 @@ class TenantRecord
             ->get()
             ->map(fn (Charge $c) => $this->classify($c, $today));
 
+        $charges = $due->where('status', '!=', 'pending');
         $onTime = $charges->where('status', 'on_time')->count();
         $late = $charges->where('status', 'late');
         $unpaid = $charges->where('status', 'unpaid');
@@ -46,13 +51,14 @@ class TenantRecord
 
         return [
             'rating' => $this->rating($count, $percent, $unpaid->count()),
+            'grace_days' => self::GRACE_DAYS,
             'charges' => $count,
             'on_time' => $onTime,
             'late' => $late->count(),
             'unpaid' => $unpaid->count(),
             'on_time_percent' => $percent,
             'average_days_late' => $late->isEmpty() ? null : round($late->avg('days_late'), 1),
-            'outstanding' => (int) $unpaid->sum('owed'),
+            'outstanding' => (int) $due->sum('owed'),
             'leases' => $leases->count(),
             'tenant_since' => $first ? CarbonImmutable::parse($first)->toDateString() : null,
             // The last 12 months due, oldest first, for a strip of coloured dots.
@@ -88,12 +94,16 @@ class TenantRecord
         }
 
         if ($clearedOn === null) {
-            return ['period' => $charge->period, 'status' => 'unpaid', 'days_late' => (int) $due->diffInDays($today), 'owed' => $charge->amount_due - $paid];
+            $late = (int) $due->diffInDays($today);
+
+            return ['period' => $charge->period, 'status' => $late > self::GRACE_DAYS ? 'unpaid' : 'pending', 'days_late' => $late, 'owed' => $charge->amount_due - $paid];
         }
 
         $late = $clearedOn->greaterThan($due) ? (int) $due->diffInDays($clearedOn) : 0;
 
-        return ['period' => $charge->period, 'status' => $late > 0 ? 'late' : 'on_time', 'days_late' => $late ?: null, 'owed' => 0];
+        $isLate = $late > self::GRACE_DAYS;
+
+        return ['period' => $charge->period, 'status' => $isLate ? 'late' : 'on_time', 'days_late' => $isLate ? $late : null, 'owed' => 0];
     }
 
     private function rating(int $count, ?float $percent, int $unpaid): string
