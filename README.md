@@ -517,6 +517,9 @@ php artisan test
 vendor/bin/pint
 ```
 
+`PilotRehearsalTest` plays ten weeks of a made-up pilot day by day, with the real daily jobs, and checks every
+balance and rent reminder each day. It needs PostgreSQL (`DB_CONNECTION=pgsql`); `REHEARSAL_SEED=7` plays a different ten weeks.
+
 ## Legal notes
 
 This is a record-keeping tool, not legal or tax advice. Before launch:

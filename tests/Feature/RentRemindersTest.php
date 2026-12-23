@@ -6,6 +6,8 @@ use App\Models\Lease;
 use App\Models\Property;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\Rent\LeaseEnder;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -68,5 +70,16 @@ class RentRemindersTest extends TestCase
         $this->travelTo('2026-11-28 10:05');
         $this->artisan('rent:send-reminders')->expectsOutput('Queued 1 reminder(s).');
         $this->assertStringContainsString('due on 1 December 2026', $this->sms->sent[0]['message']);
+    }
+
+    public function test_tenants_who_have_left_get_no_reminders(): void
+    {
+        $this->travelTo('2026-11-05 10:00');
+        $lease = $this->leaseDueOn(8);
+        $this->artisan('rent:generate-charges');
+        app(LeaseEnder::class)->end($lease, CarbonImmutable::parse('2026-11-04'));
+
+        $this->artisan('rent:send-reminders')->expectsOutput('Queued 0 reminder(s).');
+        $this->assertEmpty($this->sms->sent);
     }
 }

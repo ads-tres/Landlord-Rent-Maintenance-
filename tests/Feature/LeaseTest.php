@@ -163,6 +163,21 @@ class LeaseTest extends TestCase
             ->assertCreated();
     }
 
+    public function test_a_partly_paid_later_month_leaves_no_debt_after_the_lease_ends(): void
+    {
+        $this->travelTo('2026-09-10');
+        $id = $this->postJson('/api/v1/leases', $this->payload())->json('data.id');
+        $rent = $this->payload()['monthly_rent'];
+        // This month and half of the next.
+        $this->postJson('/api/v1/payments', ['lease_id' => $id, 'amount' => intdiv($rent * 3, 2), 'paid_at' => '2026-09-10', 'method' => 'cash'])->assertCreated();
+
+        $this->postJson("/api/v1/leases/{$id}/end", ['ended_on' => '2026-09-10'])->assertOk();
+        $this->travelTo('2026-11-15');
+        $this->artisan('rent:mark-late')->assertSuccessful();
+
+        $this->getJson('/api/v1/dashboard')->assertJsonPath('data.outstanding', 0)->assertJsonPath('data.late_tenants', 0);
+    }
+
     public function test_tenant_with_an_active_lease_cannot_be_deleted(): void
     {
         $this->postJson('/api/v1/leases', $this->payload())->assertCreated();

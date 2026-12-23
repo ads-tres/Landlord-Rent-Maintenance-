@@ -36,6 +36,12 @@ class UtilityBillService
         $split = $this->splitter->split($meter, $data['amount'], $readings);
 
         $bill = DB::transaction(function () use ($meter, $data, $readings, $photo, $split) {
+            // The same bill sent twice (a double tap, a slow connection) must not charge tenants twice.
+            Meter::query()->lockForUpdate()->find($meter->id);
+            if ($meter->bills()->where('period', $data['period'])->where('amount', $data['amount'])->whereDate('due_date', $data['due_date'])->exists()) {
+                throw ValidationException::withMessages(['bill' => __('utilities.duplicate_bill')]);
+            }
+
             $bill = new UtilityBill([
                 'meter_id' => $meter->id,
                 'period' => $data['period'],
