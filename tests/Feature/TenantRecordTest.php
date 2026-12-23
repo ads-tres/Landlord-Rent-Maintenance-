@@ -36,7 +36,7 @@ class TenantRecordTest extends TestCase
         ]);
         app(RentSchedule::class)->sync($this->lease);
 
-        // January paid early, February 5 days late, March 10 days late, April 29 days late, May still owed.
+        // January paid early, February 5 days after the due date (still on time), March 10 days late, April 29 days late, May still owed.
         foreach (['2026-01-03', '2026-02-10', '2026-03-15', '2026-05-04'] as $date) {
             $this->postJson('/api/v1/payments', [
                 'lease_id' => $this->lease->id, 'amount' => 1_000_000, 'paid_at' => $date, 'method' => 'cash', 'send_sms' => false,
@@ -48,14 +48,36 @@ class TenantRecordTest extends TestCase
     {
         $data = $this->getJson("/api/v1/tenants/{$this->lease->tenant_id}/record")->assertOk()->json('data');
 
-        $this->assertSame([5, 1, 3, 1], [$data['charges'], $data['on_time'], $data['late'], $data['unpaid']]);
-        $this->assertEquals(20, $data['on_time_percent']);
-        $this->assertSame(14.7, $data['average_days_late']);
+        $this->assertSame([5, 2, 2, 1], [$data['charges'], $data['on_time'], $data['late'], $data['unpaid']]);
+        $this->assertEquals(40, $data['on_time_percent']);
+        $this->assertSame(19.5, $data['average_days_late']);
         $this->assertSame(1_000_000, $data['outstanding']);
         $this->assertSame('poor', $data['rating']);
         $this->assertSame('2026-01-01', $data['tenant_since']);
-        $this->assertSame(['on_time', 'late', 'late', 'late', 'unpaid'], array_column($data['recent'], 'status'));
-        $this->assertSame([null, 5, 10, 29, 15], array_column($data['recent'], 'days_late'));
+        $this->assertSame(['on_time', 'on_time', 'late', 'late', 'unpaid'], array_column($data['recent'], 'status'));
+        $this->assertSame([null, null, 10, 29, 15], array_column($data['recent'], 'days_late'));
+    }
+
+    public function test_months_count_as_late_only_after_the_grace_days(): void
+    {
+        // June 6 days after the due date is late; May paid 25 days after it too.
+        foreach (['2026-05-30', '2026-06-11'] as $date) {
+            $this->travelTo($date.' 10:00');
+            app(RentSchedule::class)->sync($this->lease);
+            $this->postJson('/api/v1/payments', [
+                'lease_id' => $this->lease->id, 'amount' => 1_000_000, 'paid_at' => $date, 'method' => 'cash', 'send_sms' => false,
+            ])->assertCreated();
+        }
+        $record = fn () => $this->getJson("/api/v1/tenants/{$this->lease->tenant_id}/record")->assertOk()->json('data');
+        $this->assertSame([6, 2, 4, 0], [$record()['charges'], $record()['on_time'], $record()['late'], $record()['unpaid']]);
+
+        // July's rent is due on the 5th: owed at once, but not held against the tenant until the 11th.
+        $this->travelTo('2026-07-10 10:00');
+        app(RentSchedule::class)->sync($this->lease);
+        $this->assertSame([6, 0, 1_000_000], [$record()['charges'], $record()['unpaid'], $record()['outstanding']]);
+
+        $this->travelTo('2026-07-11 10:00');
+        $this->assertSame([7, 1, 1_000_000], [$record()['charges'], $record()['unpaid'], $record()['outstanding']]);
     }
 
     public function test_landlord_keeps_private_notes(): void
