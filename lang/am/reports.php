@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'title' => 'የኪራይ ገቢ',
+    'quarter_label' => [
+        'ethiopian' => 'የበጀት ዓመት :year፣ :qኛ ሩብ ዓመት',
+        'gregorian' => ':year፣ :qኛ ሩብ ዓመት',
+    ],
+    'payments_count' => '{0} ምንም ክፍያ የለም|{1} 1 ክፍያ|[2,*] :count ክፍያዎች',
+    'by_month' => 'በወር',
+    'by_property' => 'በንብረት',
+    'by_method' => 'በክፍያ ዘዴ',
+    'total' => 'ጠቅላላ የተቀበሉት',
+    'none' => 'በዚህ ሩብ ዓመት የተቀበሉት ኪራይ የለም።',
+    'disclaimer' => 'በዚህ ጊዜ ውስጥ በመተግበሪያው የተመዘገበ የተቀበሉት ኪራይ ነው። የግብር ስሌት አይደለም፤ የሚከፍሉትን ከሂሳብ ባለሙያ ወይም ከግብር ቢሮ ያረጋግጡ።',
+    'expenses' => 'ወጪዎች',
+    'expenses_total' => 'ጠቅላላ ወጪ',
+    'no_expenses' => 'በዚህ ሩብ ዓመት የተመዘገበ ወጪ የለም።',
+    'refunded' => 'የተመለሰ ኪራይ',
+    'net' => 'የተጣራ (ገቢ ሲቀነስ ወጪ)',
+    'expenses_note' => 'ወጪዎቹ በመተግበሪያው የመዘገቧቸው ናቸው። የትኞቹ በኪራይ ገቢ ግብር ሕግ እንደሚቀነሱ ከሂሳብ ባለሙያዎ ይጠይቁ።',
+    'generated' => 'የተዘጋጀበት ቀን :date',
+    'annual_title' => 'የዓመት ማጠቃለያ',
+    'year_label' => [
+        'ethiopian' => 'የበጀት ዓመት :year',
+        'gregorian' => ':year',
+    ],
+    'average_occupancy' => 'አማካይ የተከራዩ ክፍሎች',
+    'col_income' => 'የተቀበሉት',
+    'col_refunds' => 'የተመለሰ',
+    'col_expenses' => 'ወጪ',
+    'col_net' => 'የተጣራ',
+    'col_occupancy' => 'የተከራየ',
+    'occupancy_note' => 'የተከራዩ ክፍሎች መጠን በየወሩ ውል ያላቸው ክፍሎች ድርሻ ነው።',
+];
