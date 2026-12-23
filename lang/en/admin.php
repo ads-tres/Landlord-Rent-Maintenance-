@@ -6,6 +6,7 @@ return [
     'saved' => 'Saved.',
     'landlord_ready' => 'Landlord account ready. They log in to the app with this phone number and an SMS code.',
     'landlord_is_admin' => 'This number is an admin account. Use a different number.',
+    'landlord_is_member' => 'This number is a caretaker or second owner in another landlord\'s account. Use a different number.',
     'login' => [
         'title' => 'Admin login',
         'phone' => 'Phone number',

@@ -12,6 +12,7 @@ use App\Services\Auth\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -39,7 +40,7 @@ class AuthController extends Controller
         }
 
         $existing = User::query()->where('phone', $phone)->first();
-        if ($existing?->isCaretaker() && ($existing->removed_at || ! $existing->landlord_id)) {
+        if ($existing?->isMember() && ($existing->removed_at || ! $existing->landlord_id)) {
             abort(403, __('team.removed'));
         }
 
@@ -65,9 +66,15 @@ class AuthController extends Controller
 
     public function updateMe(UpdateProfileRequest $request): UserResource
     {
-        $request->user()->update($request->validated());
+        $user = $request->user();
+        $data = $request->validated();
+        $user->update(Arr::except($data, 'sms_reminders'));
+        if (array_key_exists('sms_reminders', $data)) {
+            // One setting for the whole account, whichever owner changes it.
+            $user->actingLandlord()->update(Arr::only($data, 'sms_reminders'));
+        }
 
-        return new UserResource($request->user());
+        return new UserResource($user);
     }
 
     public function logout(Request $request): Response

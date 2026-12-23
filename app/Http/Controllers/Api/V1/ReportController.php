@@ -31,6 +31,7 @@ class ReportController extends Controller
         ]);
 
         $user = $request->user();
+        $landlord = $user->actingLandlord();
         $calendar = $data['calendar'] ?? ($user->calendar_pref ?: DateDisplay::GREGORIAN);
         $current = QuarterlyReport::quarterOf(CarbonImmutable::today(), $calendar);
         $locale = app()->getLocale();
@@ -38,7 +39,7 @@ class ReportController extends Controller
         if (($data['format'] ?? 'json') === 'xlsx') {
             $year = $data['year'] ?? $current['year'];
             $quarter = $data['quarter'] ?? $current['quarter'];
-            $path = app(QuarterlyWorkbook::class)->write($user, $year, $quarter, $calendar, $locale);
+            $path = app(QuarterlyWorkbook::class)->write($landlord, $year, $quarter, $calendar, $locale);
 
             return response()->download($path, sprintf('rent-and-expenses-%d-Q%d.xlsx', $year, $quarter), [
                 'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -53,7 +54,7 @@ class ReportController extends Controller
             return Pdf::loadView('reports.quarterly-pdf', [
                 'r' => $result,
                 'locale' => $locale,
-                'landlord' => $user->name ?: $user->phone,
+                'landlord' => $landlord->name ?: $landlord->phone,
                 'birr' => fn (int $s) => ReceiptData::birr($s, $locale),
             ])->setPaper('a4')->download($filename);
         }
@@ -70,12 +71,13 @@ class ReportController extends Controller
             'format' => ['sometimes', Rule::in(['json', 'pdf', 'xlsx'])],
         ]);
         $user = $request->user();
+        $landlord = $user->actingLandlord();
         $calendar = $data['calendar'] ?? ($user->calendar_pref ?: DateDisplay::GREGORIAN);
         $year = $data['year'] ?? AnnualReport::yearOf(CarbonImmutable::today(), $calendar);
         $locale = app()->getLocale();
 
         if (($data['format'] ?? 'json') === 'xlsx') {
-            $path = app(AnnualWorkbook::class)->write($user, $year, $calendar, $locale);
+            $path = app(AnnualWorkbook::class)->write($landlord, $year, $calendar, $locale);
 
             return response()->download($path, sprintf('annual-summary-%d.xlsx', $year), [
                 'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -87,7 +89,7 @@ class ReportController extends Controller
             return Pdf::loadView('reports.annual-pdf', [
                 'r' => $result,
                 'locale' => $locale,
-                'landlord' => $user->name ?: $user->phone,
+                'landlord' => $landlord->name ?: $landlord->phone,
                 'birr' => fn (int $s) => ReceiptData::birr($s, $locale),
             ])->setPaper('a4')->download(sprintf('annual-summary-%d.pdf', $year));
         }

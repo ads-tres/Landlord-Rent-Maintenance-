@@ -12,6 +12,7 @@ return [
     'move_out' => 'Your deposit statement for :unit: refund :refund. Details: :url - :app',
     'portal_link' => 'Your rent, receipts and repairs for :unit: :url - :app',
     'team_invite' => ':landlord added you as a caretaker on :app. Install the app and log in with this phone number.',
+    'co_owner_invite' => ':landlord added you as second owner on :app. Install the app and log in with this phone number.',
     'lease_renewed' => 'Your lease for :unit is renewed until :date. Rent from :from: :rent. - :app',
     'rent_change' => 'Notice: rent for :unit changes from :old to :new starting :date. Other lease terms stay the same. - :landlord',
     'rent_change_reminder' => 'Reminder: from :date, rent for :unit is :new. - :landlord',

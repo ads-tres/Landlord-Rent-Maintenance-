@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\UtilityBillController;
 use App\Http\Controllers\ChapaWebhookController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Middleware\CaretakerLimits;
+use App\Http\Middleware\CoOwnerLimits;
 use App\Http\Middleware\RecordLandlordActivity;
 use Illuminate\Support\Facades\Route;
 
@@ -59,7 +60,7 @@ Route::prefix('v1')->group(function () {
     Route::post('auth/otp', [AuthController::class, 'sendOtp'])->middleware('throttle:otp');
     Route::post('auth/verify', [AuthController::class, 'verify'])->middleware('throttle:10,1');
 
-    Route::middleware(['auth:sanctum', CaretakerLimits::class, RecordLandlordActivity::class])->group(function () {
+    Route::middleware(['auth:sanctum', CaretakerLimits::class, CoOwnerLimits::class, RecordLandlordActivity::class])->group(function () {
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::patch('auth/me', [AuthController::class, 'updateMe']);
         Route::post('auth/logout', [AuthController::class, 'logout']);

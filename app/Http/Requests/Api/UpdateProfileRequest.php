@@ -18,6 +18,17 @@ class UpdateProfileRequest extends FormRequest
             ];
         }
 
+        // Leases are in the main owner's name, and online rent goes to their bank account.
+        if ($this->user()->isCoOwner()) {
+            return [
+                'name' => ['sometimes', 'nullable', 'string', 'max:255'],
+                'locale' => ['sometimes', 'in:am,en'],
+                'calendar_pref' => ['sometimes', 'in:ethiopian,gregorian'],
+                'sms_reminders' => ['sometimes', 'boolean'],
+                'push_enabled' => ['sometimes', 'boolean'],
+            ];
+        }
+
         return [
             'name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'locale' => ['sometimes', 'in:am,en'],

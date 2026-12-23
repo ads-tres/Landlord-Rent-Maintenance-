@@ -58,15 +58,23 @@ class SmsNotifier
      * Landlord alerts (e.g. a new repair from a tenant) go to the landlord's phone as a push
      * notification and to Telegram: they are extras, not worth paying for by SMS.
      * Both pass through servers outside Ethiopia: never put a tenant's name in the text.
-     * Returns the Telegram message, or null when the landlord hasn't linked Telegram.
+     * The second owner gets the same alerts. Returns a Telegram message, or null when neither
+     * owner has linked Telegram.
      */
     public function toLandlord(User $landlord, string $kind, string $body, ?Model $related = null): ?SmsMessage
     {
-        app(PushNotifier::class)->toUser($landlord, $kind, $body, $related);
+        $sent = null;
+        foreach ([$landlord, ...$landlord->coOwners()->whereNull('removed_at')->get()] as $owner) {
+            app(PushNotifier::class)->toUser($owner, $kind, $body, $related);
 
-        $link = $this->telegram->enabled() ? TelegramLink::activeFor($landlord) : null;
+            $link = $this->telegram->enabled() ? TelegramLink::activeFor($owner) : null;
+            if ($link) {
+                $message = $this->queueTelegram($landlord->id, $link->chat_id, null, $kind, $body, $related);
+                $sent ??= $message;
+            }
+        }
 
-        return $link ? $this->queueTelegram($landlord->id, $link->chat_id, null, $kind, $body, $related) : null;
+        return $sent;
     }
 
     private function queueTelegram(int $landlordId, int $chatId, ?string $fallbackPhone, string $kind, string $body, ?Model $related, ?CarbonImmutable $after = null): SmsMessage
