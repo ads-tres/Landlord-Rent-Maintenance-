@@ -216,7 +216,7 @@ class LeaseController extends Controller
             $lease->fill($data);
             $minEnd = CarbonImmutable::parse($lease->start_date)->addYears(RentRules::MIN_LEASE_YEARS)->subDay();
             if (CarbonImmutable::parse($lease->end_date)->lt($minEnd)) {
-                throw ValidationException::withMessages(['end_date' => __('leases.min_term', ['years' => RentRules::MIN_LEASE_YEARS, 'date' => $minEnd->toDateString()])]);
+                throw ValidationException::withMessages(['end_date' => __('leases.min_term', ['years' => RentRules::MIN_LEASE_YEARS, 'date' => DateDisplay::forUser($minEnd, $request->user())])]);
             }
             $lease->status = Lease::STATUS_ACTIVE;
             $lease->save();

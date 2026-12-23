@@ -20,6 +20,9 @@ class TenantPortal
         $calendar = $landlord?->calendar_pref ?: DateDisplay::GREGORIAN;
         $birr = fn (int $s) => ReceiptData::birr($s, $locale);
         $date = fn ($d) => DateDisplay::date($d, $locale, $calendar);
+        $label = fn (string $type, string $period) => __($type === 'utility' ? 'portal.utility_share' : 'portal.rent_for', [
+            'period' => DateDisplay::period($period, $locale, $calendar),
+        ], $locale);
         $active = $lease->status === Lease::STATUS_ACTIVE;
 
         $charges = Charge::query()->withoutGlobalScopes()
@@ -87,12 +90,15 @@ class TenantPortal
             'monthly_rent' => $birr($lease->monthly_rent),
             'balance_raw' => $owed($overdue),
             'balance' => $birr($owed($overdue)),
+            'overdue' => $overdue->map(fn (Charge $c) => [
+                'label' => $label($c->type, $c->period),
+                'date' => $date($c->due_date),
+                'amount' => $birr($c->amount_due - (int) $c->paid),
+            ])->values()->all(),
             'next_due' => $nextDue ? [
                 'amount' => $birr($nextDue['amount']),
                 'date' => $date($nextDue['date']),
-                'label' => __($nextDue['type'] === 'utility' ? 'portal.utility_share' : 'portal.rent_for', [
-                    'period' => DateDisplay::period($nextDue['period'], $locale, $calendar),
-                ], $locale),
+                'label' => $label($nextDue['type'], $nextDue['period']),
             ] : null,
             'pay_url' => $active && $landlord?->acceptsOnlineRent() && ($overdue->isNotEmpty() || $nextDue) ? $lease->payUrl() : null,
             'payments' => $payments->map(fn (Payment $p) => [

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api;
 
 use App\Services\Rent\RentRules;
+use App\Support\DateDisplay;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -47,7 +48,7 @@ class StoreLeaseRequest extends FormRequest
                 if (CarbonImmutable::parse($this->input('end_date'))->lessThan($minEnd)) {
                     $validator->errors()->add('end_date', __('leases.min_term', [
                         'years' => RentRules::MIN_LEASE_YEARS,
-                        'date' => $minEnd->toDateString(),
+                        'date' => DateDisplay::forUser($minEnd, $this->user()),
                     ]));
                 }
             },

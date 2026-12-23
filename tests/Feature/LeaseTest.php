@@ -168,4 +168,20 @@ class LeaseTest extends TestCase
         $this->postJson("/api/v1/leases/{$id}/end", ['ended_on' => '2026-11-30'])->assertNotFound();
         $this->getJson('/api/v1/charges')->assertOk()->assertJsonCount(0, 'data');
     }
+
+    public function test_date_limits_in_errors_use_the_landlords_calendar(): void
+    {
+        $this->landlord->update(['calendar_pref' => 'ethiopian', 'locale' => 'en']);
+
+        $this->postJson('/api/v1/leases', $this->payload(['end_date' => '2027-09-04']), ['Accept-Language' => 'en'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.end_date.0', fn (string $m) => str_contains($m, '2020') && ! str_contains($m, '2028-09-04'));
+
+        $id = $this->postJson('/api/v1/leases', $this->payload())->assertCreated()->json('data.id');
+        $late = fn () => $this->postJson("/api/v1/leases/{$id}/rent-change", ['new_rent' => 1_250_000, 'effective_date' => '2028-10-01'], ['Accept-Language' => 'en'])->assertUnprocessable();
+        $late()->assertJsonPath('errors.effective_date.0', fn (string $m) => str_contains($m, '2020') && ! str_contains($m, '2028-09-04'));
+
+        $this->landlord->update(['calendar_pref' => 'gregorian']);
+        $late()->assertJsonPath('errors.effective_date.0', fn (string $m) => str_contains($m, '4 September 2028'));
+    }
 }

@@ -45,7 +45,8 @@ class LeaseRenewalTest extends TestCase
             ->assertJsonPath('data.suggested_end_date', '2028-12-31')
             ->assertJsonPath('data.rent_from', '2027-01-01')
             ->assertJsonPath('data.current_rent', 1_000_000)
-            ->assertJsonPath('data.max_rent', 1_115_000);
+            ->assertJsonPath('data.max_rent', 1_115_000)
+            ->assertJsonPath('data.next_increase_date', null);
 
         $this->postJson("/api/v1/leases/{$this->lease->id}/renew", ['new_end_date' => '2028-12-31', 'new_rent' => 1_200_000])
             ->assertUnprocessable()->assertJsonValidationErrors('new_rent');
@@ -81,7 +82,8 @@ class LeaseRenewalTest extends TestCase
 
         $this->getJson("/api/v1/leases/{$this->lease->id}/renewal-check")->assertOk()
             ->assertJsonPath('data.current_rent', 1_050_000)
-            ->assertJsonPath('data.max_rent', 1_050_000);
+            ->assertJsonPath('data.max_rent', 1_050_000)
+            ->assertJsonPath('data.next_increase_date', '2027-06-01');
         $this->postJson("/api/v1/leases/{$this->lease->id}/renew", ['new_end_date' => '2028-12-31', 'new_rent' => 1_100_000])
             ->assertUnprocessable()
             ->assertJsonPath('errors.new_rent.0', fn (string $m) => str_contains($m, '1 June 2027'));
