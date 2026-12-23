@@ -17,6 +17,8 @@ class RulesController extends Controller
                 'min_lease_years' => RentRules::MIN_LEASE_YEARS,
                 'rent_notice_days' => $rules->noticeDays(),
                 'earliest_increase_date' => $rules->earliestIncreaseDate()->toDateString(),
+                'max_deposit_months' => $rules->maxDepositMonths(),
+                'no_cash_from' => $rules->noCashFrom()?->toDateString(),
             ],
         ]);
     }

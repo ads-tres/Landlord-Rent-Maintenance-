@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Lease;
 use App\Models\Property;
+use App\Models\Setting;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\Leases\LeaseAgreement;
@@ -159,5 +160,15 @@ class LeaseAgreementTest extends TestCase
 
         $this->actingAsLandlord(User::factory()->create());
         $this->get("/api/v1/leases/{$this->lease->id}/agreement", ['Accept' => 'application/json'])->assertNotFound();
+    }
+
+    public function test_agreement_leaves_out_cash_once_the_rule_applies(): void
+    {
+        $text = fn (string $l) => json_encode(LeaseAgreement::build($this->lease->refresh(), $l), JSON_UNESCAPED_UNICODE);
+        $this->assertStringContainsString('paid in cash, by Telebirr or by bank transfer', $text('en'));
+
+        Setting::put(Setting::NO_CASH_FROM, '2026-11-15');
+        $this->assertStringContainsString('paid only by Telebirr or by bank transfer', $text('en'));
+        $this->assertStringContainsString('ኪራዩ በጥሬ ገንዘብ ሳይሆን በቴሌብር ወይም በባንክ ዝውውር', $text('am'));
     }
 }

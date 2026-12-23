@@ -162,7 +162,7 @@ class AdminController extends Controller
 
     public function settings(RentRules $rules): View
     {
-        return view('admin.settings', ['cap' => $rules->capPercent(), 'notice' => $rules->noticeDays()]);
+        return view('admin.settings', ['cap' => $rules->capPercent(), 'notice' => $rules->noticeDays(), 'depositMonths' => $rules->maxDepositMonths(), 'noCashFrom' => $rules->noCashFrom()?->toDateString()]);
     }
 
     public function updateSettings(Request $request): RedirectResponse
@@ -170,10 +170,14 @@ class AdminController extends Controller
         $data = $request->validate([
             'rent_cap_percent' => ['required', 'numeric', 'min:0', 'max:100'],
             'rent_notice_days' => ['required', 'integer', 'min:0', 'max:365'],
+            'max_deposit_months' => ['nullable', 'numeric', 'min:0', 'max:24'],
+            'no_cash_from' => ['nullable', 'date_format:Y-m-d'],
         ]);
         Setting::put(Setting::RENT_CAP_PERCENT, (string) $data['rent_cap_percent']);
         Setting::put(Setting::RENT_NOTICE_DAYS, (string) $data['rent_notice_days']);
-        Log::info('Rent rules changed', ['admin' => $request->user()->id, 'cap' => $data['rent_cap_percent'], 'notice_days' => $data['rent_notice_days']]);
+        Setting::put(Setting::MAX_DEPOSIT_MONTHS, (string) ($data['max_deposit_months'] ?? ''));
+        Setting::put(Setting::NO_CASH_FROM, (string) ($data['no_cash_from'] ?? ''));
+        Log::info('Rent rules changed', ['admin' => $request->user()->id, 'cap' => $data['rent_cap_percent'], 'notice_days' => $data['rent_notice_days'], 'max_deposit_months' => $data['max_deposit_months'] ?? null, 'no_cash_from' => $data['no_cash_from'] ?? null]);
 
         return back()->with('status', __('admin.saved'));
     }

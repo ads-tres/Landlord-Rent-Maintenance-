@@ -6,6 +6,7 @@ use App\Models\Charge;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\Property;
+use App\Models\Setting;
 use App\Models\SmsMessage;
 use App\Models\Unit;
 use App\Models\User;
@@ -59,6 +60,17 @@ class PaymentTest extends TestCase
     private function statuses(): array
     {
         return Charge::query()->orderBy('period')->pluck('status', 'period')->all();
+    }
+
+    public function test_cash_is_refused_only_from_the_day_the_rule_starts(): void
+    {
+        $cash = fn (string $date) => $this->pay(['method' => 'cash', 'reference' => null, 'paid_at' => $date]);
+        $cash('2026-11-15')->assertCreated();
+
+        Setting::put(Setting::NO_CASH_FROM, '2026-11-10');
+        $cash('2026-11-09')->assertCreated();
+        $cash('2026-11-10')->assertJsonPath('errors.method.0', "Rent paid on or after 10 November 2026 can't be in cash. Choose Telebirr or bank transfer.");
+        $this->pay()->assertCreated();
     }
 
     public function test_payment_settles_the_oldest_month_first(): void

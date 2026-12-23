@@ -57,6 +57,7 @@ Ask an Ethiopian lawyer to read, in Amharic and English:
 - [ ] Arrears demand letter: `lang/*/arrears.php` (`letter.*`)
 - [ ] Rent change notice: `lang/*/rent_notice.php`, and the **notice period** (Admin → Settings)
 - [ ] Privacy notice for tenants and landlords: `lang/*/privacy.php` (and set `PRIVACY_CONTACT`)
+- [ ] After the lawyer answers: the deposit limit and the day cash rent stops, in the admin panel under Settings (both are off now)
 - [ ] The rent cap and the 2-year minimum lease (Addis directive 7/2024) are still current
 - [ ] Register as a data controller with the Ethiopian Communications Authority (Proclamation 1321/2024)
 

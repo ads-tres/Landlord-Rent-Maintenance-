@@ -7,6 +7,7 @@ use App\Models\Charge;
 use App\Models\Lease;
 use App\Models\Listing;
 use App\Models\Property;
+use App\Models\Setting;
 use App\Models\TelegramLink;
 use App\Models\Tenant;
 use App\Models\Unit;
@@ -179,6 +180,12 @@ class ListingTest extends TestCase
         $leaseId = $this->patchJson("/api/v1/applications/{$app->id}", ['status' => 'approved'])->json('data.lease_id');
 
         $this->postJson("/api/v1/leases/{$leaseId}/activate", [])->assertUnprocessable()->assertJsonValidationErrors('condition_notes');
+
+        $activate = fn (array $data) => $this->postJson("/api/v1/leases/{$leaseId}/activate", ['condition_notes' => 'Freshly painted', ...$data]);
+        $activate(['start_date' => '2026-11-15', 'end_date' => '2027-11-14'])->assertUnprocessable()->assertJsonValidationErrors('end_date');
+        Setting::put(Setting::MAX_DEPOSIT_MONTHS, '1');
+        $activate(['deposit' => 900_000_000])->assertUnprocessable()->assertJsonValidationErrors('deposit');
+        Setting::put(Setting::MAX_DEPOSIT_MONTHS, '');
 
         $this->postJson("/api/v1/leases/{$leaseId}/activate", ['condition_notes' => 'Freshly painted', 'start_date' => '2026-11-15', 'end_date' => '2028-11-14', 'deposit' => 2_200_000])
             ->assertOk()->assertJsonPath('data.status', 'active');

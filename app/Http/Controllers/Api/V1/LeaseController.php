@@ -207,13 +207,16 @@ class LeaseController extends Controller
             'due_day' => ['sometimes', 'integer', 'between:1,30'],
         ]);
 
-        DB::transaction(function () use ($lease, $data) {
+        DB::transaction(function () use ($lease, $data, $request) {
             $unit = Unit::query()->lockForUpdate()->findOrFail($lease->unit_id);
             if ($unit->activeLease()->exists()) {
                 throw ValidationException::withMessages(['unit_id' => __('leases.unit_occupied')]);
             }
 
             $lease->fill($data);
+            if ($error = $this->rules->depositError((int) $lease->deposit, (int) $lease->monthly_rent)) {
+                throw ValidationException::withMessages(['deposit' => $error]);
+            }
             $minEnd = CarbonImmutable::parse($lease->start_date)->addYears(RentRules::MIN_LEASE_YEARS)->subDay();
             if (CarbonImmutable::parse($lease->end_date)->lt($minEnd)) {
                 throw ValidationException::withMessages(['end_date' => __('leases.min_term', ['years' => RentRules::MIN_LEASE_YEARS, 'date' => DateDisplay::forUser($minEnd, $request->user())])]);

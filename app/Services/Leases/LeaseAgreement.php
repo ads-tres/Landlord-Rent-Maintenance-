@@ -85,6 +85,7 @@ class LeaseAgreement
             ]],
             ['term', ['start' => $date($lease->start_date), 'end' => $date($lease->end_date), 'length' => $length]],
             ['rent', [
+                'methods' => $t(app(RentRules::class)->cashAllowedOn($start->max(CarbonImmutable::today())) ? 'methods' : 'methods_no_cash'),
                 'rent' => $birr($lease->monthly_rent),
                 'due' => $t('due_day.'.($lease->due_calendar === DateDisplay::ETHIOPIAN ? 'ethiopian' : 'gregorian'), ['day' => $lease->due_day]),
                 'online' => $landlord?->acceptsOnlineRent() ? $t('online') : '',

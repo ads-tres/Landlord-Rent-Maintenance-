@@ -9,5 +9,6 @@ return [
     'short_notice' => 'An increase needs :days days\' written notice. The earliest start date is :date, unless the tenant agreed in writing.',
     'once_a_year' => 'The rent can only go up once in 12 months. The next increase can start on :date or later.',
     'rent_change_started' => 'This rent change has already started and can\'t be cancelled.',
+    'deposit_above_limit' => 'The deposit can be at most :months months\' rent: :max.',
     'not_draft' => 'Only a draft lease can be activated.',
 ];

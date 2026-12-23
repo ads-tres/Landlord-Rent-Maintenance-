@@ -20,6 +20,8 @@ return [
         'percent' => 'by the agreed shares (this home: :percent%)',
         'submeter' => 'by each home\'s sub-meter reading',
     ],
+    'methods' => 'in cash, by Telebirr or by bank transfer',
+    'methods_no_cash' => 'only by Telebirr or by bank transfer',
     'clauses' => [
         'parties' => [
             'title' => 'The parties',
@@ -35,7 +37,7 @@ return [
         ],
         'rent' => [
             'title' => 'Rent and payment',
-            'text' => 'The monthly rent is :rent. The tenant pays it :due. Rent can be paid in cash, by Telebirr or by bank transfer:online. The landlord gives a receipt for every payment (by SMS or Telegram, with a receipt link).',
+            'text' => 'The monthly rent is :rent. The tenant pays it :due. Rent can be paid :methods:online. The landlord gives a receipt for every payment (by SMS or Telegram, with a receipt link).',
         ],
         'deposit' => [
             'title' => 'Deposit',

@@ -5,6 +5,7 @@ namespace App\Services\Rent;
 use App\Models\Lease;
 use App\Models\RentChange;
 use App\Models\Setting;
+use App\Services\Payments\ReceiptData;
 use Carbon\CarbonImmutable;
 
 /**
@@ -30,6 +31,44 @@ class RentRules
     public function noticeDays(): int
     {
         return (int) Setting::get(Setting::RENT_NOTICE_DAYS, self::DEFAULT_NOTICE_DAYS);
+    }
+
+    /** Largest deposit in months of rent; null while no limit is set. */
+    public function maxDepositMonths(): ?float
+    {
+        $months = (float) Setting::get(Setting::MAX_DEPOSIT_MONTHS, 0);
+
+        return $months > 0 ? $months : null;
+    }
+
+    /** Why this deposit is refused, or null when it is fine. */
+    public function depositError(int $deposit, int $monthlyRent): ?string
+    {
+        $months = $this->maxDepositMonths();
+        if ($months === null || $deposit <= ($max = (int) floor($monthlyRent * $months))) {
+            return null;
+        }
+
+        return __('leases.deposit_above_limit', [
+            'months' => rtrim(rtrim(number_format($months, 1), '0'), '.'),
+            'max' => ReceiptData::birr($max, app()->getLocale()),
+        ]);
+    }
+
+    /** First day rent can't be paid in cash; null while cash is allowed. */
+    public function noCashFrom(): ?CarbonImmutable
+    {
+        $date = Setting::get(Setting::NO_CASH_FROM);
+
+        return filled($date) ? CarbonImmutable::parse($date) : null;
+    }
+
+    /** Cash paid before the rule started can still be recorded. */
+    public function cashAllowedOn(CarbonImmutable $date): bool
+    {
+        $from = $this->noCashFrom();
+
+        return $from === null || $date->lessThan($from);
     }
 
     /** First day an increase saved today may start without the tenant's written agreement. */
