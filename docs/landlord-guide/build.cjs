@@ -53,7 +53,7 @@ li:before{content:counter(n);position:absolute;left:0;top:.6mm}li:before,.mark{w
 </style><body><section class="cover"><h1>ኪራይ</h1><p>የአከራዮች መመሪያ<br>ኪራይ፣ ደረሰኝና ጥገና በአንድ ቦታ</p>${shot('home', [0, 844], [], 62)}</section>
 ${pages.map(([t, ...b], i) => `<section><h2>${i + 1}. ${t}</h2>${b.join('')}<span class="no">${i + 2}</span></section>`).join('')}
 <section><h2>በየወሩ የሚያደርጉት</h2><ol class="list"><li>ኪራይ ሲቀበሉ ወዲያው ይመዝግቡ።</li><li>በሳምንት አንድ ጊዜ <q>የዘገየ</q> ኪራይ ይመልከቱ።</li><li>የተከፈቱ ጥገናዎችን ይከታተሉ።</li></ol>
-<h2>ጠቃሚ ምክሮች</h2><ol class="list"><li>ክፍያ የሚመዘግብ ወይም ጥገና የሚከታተል ጠባቂ ካለዎት፦ <q>ቅንብሮች</q> → <q>ቡድን</q> → <q>ጠባቂ ያክሉ</q>። የመግቢያ ኮድዎን አያጋሩ።</li><li>ቋንቋና የቀን አቆጣጠር በ<q>ቅንብሮች</q> ይቀየራል።</li><li>የመረጃዎን ቅጂ ለመያዝ፦ <q>ቅንብሮች</q> → <q>መረጃዬን አውርድ</q>።</li></ol>
+<h2>ጠቃሚ ምክሮች</h2><ol class="list"><li>ክፍያ የሚመዘግብ ወይም ጥገና የሚከታተል ጠባቂ ካለዎት፦ <q>ቅንብሮች</q> → <q>ቡድን</q> → <q>ጠባቂ ያክሉ</q>። ጠባቂ የተቀመጠ የመታወቂያ ቁጥር አያይም።</li><li>ቤቶቹን ከባለቤትዎ ወይም ከአጋርዎ ጋር ካስተዳደሩ፦ እዚያው <q>ሁለተኛ ባለቤት ያክሉ</q>። እያንዳንዳችሁ በራሳችሁ ስልክ ትገባላችሁ።</li><li>የመግቢያ ኮድዎን አያጋሩ።</li><li>ቋንቋና የቀን አቆጣጠር በ<q>ቅንብሮች</q> ይቀየራል።</li><li>የመረጃዎን ቅጂ ለመያዝ፦ <q>ቅንብሮች</q> → <q>መረጃዬን አውርድ</q>።</li></ol>
 <div class="tip help"><b>እገዛ ይፈልጋሉ?</b><br>${phone ? `ይደውሉ፦ ${phone}` : 'ይደውሉ፦ ____________________'}</div><span class="no">${pages.length + 2}</span></section></body></html>`;
 
 (async () => {
