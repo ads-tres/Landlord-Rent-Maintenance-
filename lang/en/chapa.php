@@ -21,5 +21,5 @@ return [
     'try_again' => 'Try again',
     'pending' => 'We are waiting for Chapa to confirm the payment. This can take a minute.',
     'check_again' => 'Check again',
-    'landlord_paid' => ':tenant paid :amount online for :unit.',
+    'landlord_paid' => ':amount was paid online for :unit.',
 ];

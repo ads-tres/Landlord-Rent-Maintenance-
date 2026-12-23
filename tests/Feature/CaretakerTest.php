@@ -97,7 +97,7 @@ class CaretakerTest extends TestCase
             'lease_id' => $this->lease->id, 'amount' => 1_000_000, 'paid_at' => '2026-11-15', 'method' => 'cash', 'send_sms' => false,
         ])->assertCreated()->assertJsonPath('data.recorded_by_name', 'Bekele');
         $this->assertSame($caretaker->id, Payment::query()->withoutGlobalScopes()->value('recorded_by'));
-        Http::assertSent(fn ($r) => str_contains((string) $r['text'], 'Bekele logged Br 10,000 from Almaz Tesfaye (Room 1).'));
+        Http::assertSent(fn ($r) => str_contains((string) $r['text'], 'Bekele logged Br 10,000 for Room 1.'));
 
         $this->post('/fix/'.$this->lease->repair_token, ['category' => 'water', 'description' => 'No water']);
         $this->actingAsLandlord($caretaker);

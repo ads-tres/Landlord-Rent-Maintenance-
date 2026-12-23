@@ -57,6 +57,7 @@ class SmsNotifier
     /**
      * Landlord alerts (e.g. a new repair from a tenant) go to the landlord's phone as a push
      * notification and to Telegram: they are extras, not worth paying for by SMS.
+     * Both pass through servers outside Ethiopia: never put a tenant's name in the text.
      * Returns the Telegram message, or null when the landlord hasn't linked Telegram.
      */
     public function toLandlord(User $landlord, string $kind, string $body, ?Model $related = null): ?SmsMessage

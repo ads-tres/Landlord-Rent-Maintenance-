@@ -4,11 +4,18 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TenantResource;
+use App\Models\Application;
+use App\Models\ArrearsAction;
 use App\Models\Attachment;
+use App\Models\ChapaTransaction;
 use App\Models\Lease;
 use App\Models\MaintenanceRequest;
+use App\Models\Payment;
+use App\Models\SmsMessage;
+use App\Models\TelegramLink;
 use App\Models\Tenant;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Tenant rights under Proclamation 1321/2024: a copy of their data, and removal of
  * personal details. Payment amounts stay, without the name, so the landlord's income
- * records for tax remain complete.
+ * records for tax remain complete. So do files the landlord saved on the lease or payments.
  */
 class TenantPrivacyController extends Controller
 {
@@ -92,6 +99,8 @@ class TenantPrivacyController extends Controller
 
             MaintenanceRequest::query()->whereIn('id', $repairIds)->update(['description' => null]);
 
+            $this->forgetContact($tenant, $repairIds);
+
             $tenant->forceFill([
                 'full_name' => __('api.removed_tenant', ['id' => $tenant->id]),
                 'phone' => '+251000000000',
@@ -102,5 +111,27 @@ class TenantPrivacyController extends Controller
         });
 
         return new TenantResource($tenant);
+    }
+
+    /** The same phone number, name and words kept outside the tenant record. */
+    private function forgetContact(Tenant $tenant, Collection $repairIds): void
+    {
+        $leaseIds = $tenant->leases()->pluck('id');
+        $links = TelegramLink::query()->where('linkable_type', $tenant->getMorphClass())->where('linkable_id', $tenant->id);
+        $chatIds = (clone $links)->pluck('chat_id')->map(fn ($id) => (string) $id);
+
+        // Keep the message rows (they count SMS costs), without who they went to or what they said.
+        $messages = SmsMessage::query()->where('landlord_id', $tenant->landlord_id)->where(fn ($q) => $q
+            ->whereIn('to', $chatIds->push($tenant->phone))
+            ->orWhere(fn ($q) => $q->where('related_type', (new Lease)->getMorphClass())->whereIn('related_id', $leaseIds))
+            ->orWhere(fn ($q) => $q->where('related_type', (new Payment)->getMorphClass())->whereIn('related_id', $tenant->payments()->select('id')))
+            ->orWhere(fn ($q) => $q->where('related_type', (new MaintenanceRequest)->getMorphClass())->whereIn('related_id', $repairIds)));
+        (clone $messages)->where('status', 'queued')->delete();
+        $messages->update(['to' => '', 'body' => '', 'error' => null]);
+
+        $links->delete();
+        Application::query()->where(fn ($q) => $q->where('phone', $tenant->phone)->orWhereIn('lease_id', $leaseIds))->delete();
+        ArrearsAction::query()->whereIn('lease_id', $leaseIds)->update(['note' => null]);
+        ChapaTransaction::query()->whereIn('lease_id', $leaseIds)->update(['raw' => null]);
     }
 }

@@ -25,6 +25,6 @@ return [
         'submit' => 'Send to landlord',
         'sent' => 'Sent. Your landlord will see it and you will get an SMS when it is being fixed.',
         'recent' => 'Your recent requests',
-        'privacy' => 'Only your landlord sees what you send here.',
+        'privacy' => 'Only your landlord and their caretaker see what you send here.',
     ],
 ];

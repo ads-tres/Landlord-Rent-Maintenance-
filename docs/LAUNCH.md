@@ -56,7 +56,7 @@ Ask an Ethiopian lawyer to read, in Amharic and English:
 - [ ] Lease agreement: `resources/views/agreements/lease.blade.php`, `lang/*/agreement.php`
 - [ ] Arrears demand letter: `lang/*/arrears.php` (`letter.*`)
 - [ ] Rent change notice: `lang/*/rent_notice.php`, and the **notice period** (Admin → Settings)
-- [ ] Privacy notice for tenants and landlords: `lang/*/privacy.php`
+- [ ] Privacy notice for tenants and landlords: `lang/*/privacy.php` (and set `PRIVACY_CONTACT`)
 - [ ] The rent cap and the 2-year minimum lease (Addis directive 7/2024) are still current
 - [ ] Register as a data controller with the Ethiopian Communications Authority (Proclamation 1321/2024)
 

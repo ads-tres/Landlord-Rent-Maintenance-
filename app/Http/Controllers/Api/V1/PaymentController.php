@@ -74,7 +74,6 @@ class PaymentController extends Controller
             app(SmsNotifier::class)->toLandlord($user->actingLandlord(), SmsMessage::KIND_CARETAKER_PAYMENT, __('team.payment_alert', [
                 'name' => $user->name ?: $user->phone,
                 'amount' => ReceiptData::birr($payment->amount, $user->actingLandlord()->locale ?: 'am'),
-                'tenant' => $lease->tenant->full_name,
                 'unit' => $lease->unit->label,
             ], $user->actingLandlord()->locale ?: 'am'), $payment);
         }

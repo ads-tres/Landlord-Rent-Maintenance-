@@ -43,7 +43,6 @@ class SendRenewalReminders extends Command
 
                     $locale = $lease->landlord->locale ?: 'am';
                     $message = $notifier->toLandlord($lease->landlord, SmsMessage::KIND_RENEWAL_REMINDER, __('renewals.reminder', [
-                        'tenant' => $lease->tenant->full_name,
                         'unit' => $lease->unit->label,
                         'property' => $lease->unit->property->name,
                         'date' => DateDisplay::date($lease->end_date, $locale, $lease->landlord->calendar_pref ?: DateDisplay::GREGORIAN),
