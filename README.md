@@ -106,7 +106,7 @@ to localize messages.
 | GET | `/chapa/banks` | Banks for the payout account form |
 | GET / PUT | `/payout-account` | `{bank_code, bank_name?, account_name, account_number}`. Creates the landlord's Chapa sub-account (number masked in responses, encrypted at rest) |
 | POST | `/leases/{id}/pay-link/send` | Texts the tenant their online pay link |
-| GET | `/rules` | `{rent_cap_percent, min_lease_years}` for checks in the app |
+| GET | `/rules` | `{rent_cap_percent, min_lease_years, max_deposit_months, no_cash_from}` for checks in the app (the last two are null until set in the admin panel) |
 
 **Amounts are integers in santim** (Br 150.00 = `15000`).
 

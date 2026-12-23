@@ -91,6 +91,10 @@ return [
         'rent_notice' => 'Notice before a rent increase (days)',
         'rent_notice_help' => 'How many days ahead a landlord must give written notice of an increase. Confirm the current rule with a lawyer before changing it.',
         'rent_cap_help' => 'Set by the city each fiscal year (11.5% for 2026/27). Used to refuse rent increases above it.',
+        'deposit' => 'Largest deposit (months of rent)',
+        'deposit_help' => 'Leave empty for no limit. Applies to new leases, not to leases already saved. Set it only after a lawyer confirms the rule.',
+        'no_cash' => 'Rent can\'t be paid in cash from',
+        'no_cash_help' => 'Leave empty to allow cash. Cash paid before this date can still be recorded. Set it only after a lawyer confirms the rule.',
         'save' => 'Save',
     ],
 ];

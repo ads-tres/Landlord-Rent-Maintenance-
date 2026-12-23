@@ -210,6 +210,27 @@ class AdminTest extends TestCase
         $this->getJson('/api/v1/rules')->assertJsonPath('data.rent_cap_percent', 12);
     }
 
+    public function test_deposit_limit_and_cash_rule_are_off_until_an_admin_sets_them(): void
+    {
+        $rules = function () {
+            $this->actingAsLandlord();
+
+            return $this->getJson('/api/v1/rules')->assertOk()->json('data');
+        };
+        $this->assertNull($rules()['max_deposit_months']);
+        $this->assertNull($rules()['no_cash_from']);
+
+        $base = ['rent_cap_percent' => '11.5', 'rent_notice_days' => '30'];
+        $this->actingAs($this->admin, 'web');
+        $this->put('/admin/settings', [...$base, 'max_deposit_months' => '2', 'no_cash_from' => '2027-01-01'])->assertSessionHasNoErrors();
+        $this->get('/admin/settings')->assertOk()->assertSee('value="2027-01-01"', false);
+        $this->assertEquals([2, '2027-01-01'], [$rules()['max_deposit_months'], $rules()['no_cash_from']]);
+
+        $this->actingAs($this->admin, 'web');
+        $this->put('/admin/settings', [...$base, 'max_deposit_months' => '', 'no_cash_from' => ''])->assertSessionHasNoErrors();
+        $this->assertSame([null, null], [$rules()['max_deposit_months'], $rules()['no_cash_from']]);
+    }
+
     public function test_admin_create_command(): void
     {
         $this->artisan('admin:create', ['phone' => '0933000000', '--name' => 'Abel'])->assertSuccessful();

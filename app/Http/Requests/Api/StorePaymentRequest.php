@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api;
 
 use App\Models\Payment;
+use App\Services\Rent\RentRules;
 use App\Support\DateDisplay;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -40,7 +41,13 @@ class StorePaymentRequest extends FormRequest
             'lease_id' => ['required', 'integer', Rule::exists('leases', 'id')->where('landlord_id', $landlordId)],
             'amount' => ['required', 'integer', 'min:100', 'max:1000000000'],
             'paid_at' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'method' => ['required', Rule::in(Payment::MANUAL_METHODS)],
+            'method' => ['required', Rule::in(Payment::MANUAL_METHODS), function (string $attribute, mixed $value, \Closure $fail) {
+                $paidAt = $this->date('paid_at');
+                $rules = app(RentRules::class);
+                if ($value === 'cash' && $paidAt && ! $rules->cashAllowedOn($paidAt->toImmutable())) {
+                    $fail(__('payments.no_cash', ['date' => DateDisplay::forUser($rules->noCashFrom(), $this->user())]));
+                }
+            }],
             // Telebirr and bank payments carry a transaction reference; the same one can't be logged
             // twice for the same channel (ignoring case, as references are often typed from an SMS).
             'reference' => [

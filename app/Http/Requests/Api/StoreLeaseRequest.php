@@ -38,6 +38,14 @@ class StoreLeaseRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                if ($validator->errors()->hasAny(['deposit', 'monthly_rent'])) {
+                    return;
+                }
+                if ($error = app(RentRules::class)->depositError((int) $this->input('deposit'), (int) $this->input('monthly_rent'))) {
+                    $validator->errors()->add('deposit', $error);
+                }
+            },
+            function (Validator $validator) {
                 if ($validator->errors()->hasAny(['start_date', 'end_date'])) {
                     return;
                 }

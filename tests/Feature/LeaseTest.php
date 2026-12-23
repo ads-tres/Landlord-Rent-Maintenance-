@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Lease;
 use App\Models\Property;
+use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
@@ -73,6 +74,18 @@ class LeaseTest extends TestCase
             ->assertJsonValidationErrors('end_date');
 
         $this->assertSame(0, Lease::query()->count());
+    }
+
+    public function test_deposit_limit_applies_once_it_is_set(): void
+    {
+        $lease = fn (int $deposit) => $this->postJson('/api/v1/leases', $this->payload(['monthly_rent' => 1_000_000, 'deposit' => $deposit]));
+        Setting::put(Setting::MAX_DEPOSIT_MONTHS, '2');
+        $lease(2_000_001)->assertUnprocessable()->assertJsonPath('errors.deposit.0', "The deposit can be at most 2 months' rent: Br 20,000.");
+        $lease(2_000_000)->assertCreated();
+
+        Setting::put(Setting::MAX_DEPOSIT_MONTHS, '');
+        $id = Unit::factory()->create(['landlord_id' => auth()->id(), 'property_id' => Unit::query()->value('property_id')])->id;
+        $this->postJson('/api/v1/leases', $this->payload(['unit_id' => $id, 'monthly_rent' => 1_000_000, 'deposit' => 9_000_000]))->assertCreated();
     }
 
     public function test_condition_notes_are_required_by_the_directive(): void

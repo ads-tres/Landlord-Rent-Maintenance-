@@ -15,6 +15,12 @@ class Setting extends Model
 
     public const RENT_NOTICE_DAYS = 'rent_notice_days';
 
+    /** Largest deposit, in months of rent. Empty: no limit. */
+    public const MAX_DEPOSIT_MONTHS = 'max_deposit_months';
+
+    /** First day (Y-m-d) on which rent can't be paid in cash. Empty: cash is allowed. */
+    public const NO_CASH_FROM = 'no_cash_from';
+
     protected $primaryKey = 'key';
 
     public $incrementing = false;
