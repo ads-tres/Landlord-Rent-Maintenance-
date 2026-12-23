@@ -2,6 +2,8 @@
 
 namespace App\Services\Rent;
 
+use App\Models\Lease;
+use App\Models\RentChange;
 use App\Models\Setting;
 use Carbon\CarbonImmutable;
 
@@ -34,6 +36,28 @@ class RentRules
     public function earliestIncreaseDate(): CarbonImmutable
     {
         return CarbonImmutable::today()->addDays($this->noticeDays());
+    }
+
+    /**
+     * First day from $date on which the rent of this lease may go up, keeping every increase at
+     * least twelve months from the others, planned ones included. Decreases don't count.
+     */
+    public function nextIncreaseDate(Lease $lease, CarbonImmutable $date): CarbonImmutable
+    {
+        $increases = $lease->rentChanges()
+            ->whereColumn('new_rent', '>', 'old_rent')
+            ->orderBy('effective_date')
+            ->get()
+            ->map(fn (RentChange $c) => CarbonImmutable::parse($c->effective_date));
+
+        foreach ($increases as $other) {
+            $free = $other->addYearNoOverflow();
+            if ($date->lessThan($free) && $other->lessThan($date->addYearNoOverflow())) {
+                $date = $free;
+            }
+        }
+
+        return $date;
     }
 
     /** Percentage change from $old to $new, e.g. 10000 → 11150 is 11.5. */

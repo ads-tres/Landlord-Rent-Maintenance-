@@ -32,7 +32,8 @@ class LeaseRenewalController extends Controller
             'suggested_end_date' => $from->addYears(RentRules::MIN_LEASE_YEARS)->subDay()->toDateString(),
             'rent_from' => $from->toDateString(),
             'current_rent' => $rent,
-            'max_rent' => $rules->maxAllowedRent($rent),
+            // No increase if the rent went up less than a year before.
+            'max_rent' => $rules->nextIncreaseDate($lease, $from)->greaterThan($from) ? $rent : $rules->maxAllowedRent($rent),
             'cap_percent' => $rules->capPercent(),
             'can_renew_from' => CarbonImmutable::parse($lease->end_date)->subDays(LeaseRenewer::MAX_DAYS_BEFORE_END)->toDateString(),
             // How the tenant has paid, to weigh up before renewing.
