@@ -35,7 +35,7 @@ class User extends Authenticatable
     /** Runs the pilot: admin panel only, never sees the landlord API data of others. */
     public const ROLE_ADMIN = 'admin';
 
-    protected $fillable = ['phone', 'name', 'id_number', 'address', 'email', 'locale', 'calendar_pref', 'sms_reminders', 'push_enabled', 'online_rent_enabled', 'role', 'is_pilot', 'phone_verified_at'];
+    protected $fillable = ['phone', 'name', 'id_number', 'address', 'email', 'locale', 'calendar_pref', 'sms_reminders', 'push_enabled', 'online_rent_enabled', 'role', 'is_pilot', 'pilot_started_on', 'phone_verified_at'];
 
     protected $attributes = ['push_enabled' => true];
 
@@ -48,6 +48,7 @@ class User extends Authenticatable
             'sms_reminders' => 'boolean',
             'push_enabled' => 'boolean',
             'is_pilot' => 'boolean',
+            'pilot_started_on' => 'immutable_date',
             'online_rent_enabled' => 'boolean',
             'removed_at' => 'datetime',
             'onboarding_dismissed_at' => 'datetime',

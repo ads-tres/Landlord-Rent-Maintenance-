@@ -3,6 +3,7 @@
 namespace App\Services\Account;
 
 use App\Models\Attachment;
+use App\Models\LandlordFee;
 use App\Models\SmsMessage;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,8 @@ class AccountDeletion
             $landlord->tokens()->delete();
             // The message log holds tenants' phone numbers; don't leave it behind.
             SmsMessage::query()->withoutGlobalScopes()->where('landlord_id', $landlord->id)->delete();
+            // What they paid us stays as a plain amount and date, with nothing that points to them.
+            LandlordFee::query()->where('landlord_id', $landlord->id)->update(['landlord_id' => null, 'reference' => null]);
             $landlord->delete(); // landlord_id foreign keys cascade to the rest
         });
         Storage::disk(Attachment::DISK)->deleteDirectory("attachments/{$landlord->id}");

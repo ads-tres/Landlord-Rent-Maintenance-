@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\LandlordFee;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\WaitlistSignup;
 use App\Rules\EthiopianPhone;
 use App\Services\Admin\OnboardingImport;
 use App\Services\Admin\PilotMetrics;
+use App\Services\Admin\PilotProgress;
 use App\Services\Rent\RentRules;
 use App\Support\PhoneNumber;
 use Illuminate\Http\RedirectResponse;
@@ -22,13 +24,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** The pilot's admin panel. Reads across landlords, so queries skip the landlord scope. */
 class AdminController extends Controller
 {
-    public function __construct(private readonly PilotMetrics $metrics) {}
+    public function __construct(private readonly PilotMetrics $metrics, private readonly PilotProgress $progress) {}
 
     public function dashboard(): View
     {
         return view('admin.dashboard', [
             'overview' => $this->metrics->overview(),
-            'landlords' => $this->metrics->landlords(),
+            'landlords' => $this->metrics->landlords()->map(fn ($l) => $l + ['plan' => $this->progress->status($l['user'])]),
+            'toCall' => $this->progress->toCall(),
+            'targets' => $this->progress->targets(),
+            'feesThisMonth' => (int) LandlordFee::query()->whereDate('paid_on', '>=', now()->startOfMonth()->toDateString())->whereDate('paid_on', '<=', now()->endOfMonth()->toDateString())->sum('amount'),
         ]);
     }
 
@@ -111,12 +116,58 @@ class AdminController extends Controller
     {
         abort_unless($landlord->role === User::ROLE_LANDLORD, 404);
 
+        $row = $this->metrics->landlords()->firstWhere('user.id', $landlord->id);
+
         return view('admin.landlord', [
             'landlord' => $landlord,
-            'row' => $this->metrics->landlords()->firstWhere('user.id', $landlord->id),
+            'row' => $row,
+            'plan' => $this->progress->status($landlord),
+            'months' => $this->progress->months($landlord),
+            'fees' => LandlordFee::query()->where('landlord_id', $landlord->id)->orderByDesc('paid_on')->orderByDesc('id')->get(),
+            'price' => LandlordFee::monthlyPrice($row['units']),
             'weeks' => $this->metrics->weeklyActive(6, $landlord->id),
             'columns' => OnboardingImport::COLUMNS,
         ]);
+    }
+
+    /** The day the free weeks count from. Empty: the first day the landlord used the app. */
+    public function updatePilot(Request $request, User $landlord): RedirectResponse
+    {
+        abort_unless($landlord->role === User::ROLE_LANDLORD, 404);
+        $landlord->update($request->validate(['pilot_started_on' => ['nullable', 'date_format:Y-m-d', 'after:2026-01-01']]));
+
+        return back()->with('status', __('admin.saved'));
+    }
+
+    /** Records what a landlord paid for the app. */
+    public function storeFee(Request $request, User $landlord): RedirectResponse
+    {
+        abort_unless($landlord->role === User::ROLE_LANDLORD, 404);
+        $data = $request->validate([
+            'paid_on' => ['required', 'date_format:Y-m-d', 'after:2026-01-01', 'before_or_equal:today'],
+            'amount_birr' => ['required', 'numeric', 'min:1', 'max:100000'],
+            'months' => ['required', 'integer', 'min:1', 'max:12'],
+            'reference' => ['nullable', 'string', 'max:100'],
+        ]);
+        $fee = LandlordFee::query()->create([
+            'landlord_id' => $landlord->id,
+            'paid_on' => $data['paid_on'],
+            'amount' => (int) round($data['amount_birr'] * 100),
+            'months' => $data['months'],
+            'reference' => $data['reference'] ?? null,
+        ]);
+        Log::info('Landlord fee recorded', ['admin' => $request->user()->id, 'landlord' => $landlord->id, 'fee' => $fee->id, 'amount' => $fee->amount]);
+
+        return back()->with('status', __('admin.saved'));
+    }
+
+    public function destroyFee(Request $request, User $landlord, LandlordFee $fee): RedirectResponse
+    {
+        abort_unless($fee->landlord_id === $landlord->id, 404);
+        Log::info('Landlord fee deleted', ['admin' => $request->user()->id, 'landlord' => $landlord->id, 'fee' => $fee->id, 'amount' => $fee->amount]);
+        $fee->delete();
+
+        return back()->with('status', __('admin.saved'));
     }
 
     public function template(): Response

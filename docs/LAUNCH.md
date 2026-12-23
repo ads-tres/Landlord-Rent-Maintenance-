@@ -76,16 +76,18 @@ Ask an Ethiopian lawyer to read, in Amharic and English:
 - **Who:** small landlords in Addis with 2–15 units, at least two who use a caretaker, and at least two who
   get rent by Telebirr.
 - **Setup visit:** install the APK, do the guided setup together, and add their real units and tenants.
-  Leave them the pilot Telegram group link ("Send feedback" in Settings).
+  Give them a private Telegram chat with you for feedback, not a group: tenants' names and debts could be
+  seen by strangers.
 - **Collect real payment SMS:** ask each landlord to forward 3–5 real Telebirr / CBE / bank payment
   messages (amounts can be blurred). Test them with "Paste payment SMS" and fix the parser
   (`lib/features/payments/domain/payment_sms.dart`) where it misses.
-- **Watch weekly in Admin:** active landlords, SMS sent and failed, SMS cost, and errors in
+- **Watch weekly in Admin:** "Landlords to call", the pilot targets, SMS sent and failed, and errors in
   `storage/logs/laravel.log`.
 - **Start two landlords first** and the other five two weeks later, once the first two can log rent
   without help. The whole pilot then takes 10 weeks.
 - **Ask after 4 and 8 weeks:** what they still do on paper, what confused them, and whether tenants
   replied to the texts.
+- **When a landlord pays:** record it on their page in Admin, so the panel shows until when they have paid.
 
 ## 8. Known limits at launch
 
@@ -93,4 +95,4 @@ Ask an Ethiopian lawyer to read, in Amharic and English:
   Gregorian month.
 - Android only. iOS builds but has not been tested on a device.
 - Vacancy cost counts from the day a unit was added to the app, not from before.
-- One owner per account (co-owners are not built yet).
+- Two owners at most per account; leases and receipts name only the main owner.

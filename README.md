@@ -175,6 +175,12 @@ Phone numbers are accepted as `09…`, `07…`, `2519…` or `+2519…` and stor
   Admin accounts can't see landlord data in the app API.
 - **Pilot:** weekly active landlords, share of rent paid by its due date this month, SMS sent and failed,
   and a per-landlord table.
+- **Landlords to call:** pilot landlords who haven't opened the app for 7 days, have fewer than half of their
+  rents recorded a week after they were due, had an SMS fail, or whose free weeks or paid time is ending.
+- **Pilot targets:** how many pilot landlords meet each target of the pilot plan (`PilotProgress`).
+- **Each landlord:** numbers month by month, and what they paid for the app (`landlord_fees`, entered by
+  hand). The 8 free weeks count from their first day in the app, or from a date set there. Paid months are
+  added after the free weeks.
 - **Waitlist:** filter by number of units (3+ by default), status and search, add notes, export CSV, and
   **Make pilot** to create the landlord account.
 - **Notebook import:** download the CSV template, fill one row per unit from the landlord's notebook (dates
