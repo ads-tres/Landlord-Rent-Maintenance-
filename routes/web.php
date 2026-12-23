@@ -61,6 +61,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('waitlist/{signup}', [AdminController::class, 'updateSignup'])->name('waitlist.update');
         Route::post('landlords', [AdminController::class, 'storeLandlord'])->name('landlords.store');
         Route::get('landlords/{landlord}', [AdminController::class, 'showLandlord'])->name('landlords.show');
+        Route::put('landlords/{landlord}/pilot', [AdminController::class, 'updatePilot'])->name('landlords.pilot');
+        Route::post('landlords/{landlord}/fees', [AdminController::class, 'storeFee'])->name('landlords.fees.store');
+        Route::delete('landlords/{landlord}/fees/{fee}', [AdminController::class, 'destroyFee'])->name('landlords.fees.destroy');
         Route::post('landlords/{landlord}/import', [AdminController::class, 'previewImport'])->name('landlords.import.preview');
         Route::post('landlords/{landlord}/import/confirm', [AdminController::class, 'confirmImport'])->name('landlords.import.confirm');
         Route::get('import-template.csv', [AdminController::class, 'template'])->name('import.template');
