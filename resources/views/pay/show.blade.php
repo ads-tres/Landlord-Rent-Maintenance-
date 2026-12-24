@@ -1,7 +1,8 @@
 @extends('pay.layout')
 @section('title', __('chapa.page_title'))
 @section('content')
-    <div class="card">
+    <div class="hero">
+        <div class="bar">@include('web.brand')</div>
         <h1>{{ __('chapa.page_title') }}</h1>
         <div class="muted">{{ $lease->unit->label }}@if ($lease->unit->property) · {{ $lease->unit->property->name }}@endif</div>
     </div>

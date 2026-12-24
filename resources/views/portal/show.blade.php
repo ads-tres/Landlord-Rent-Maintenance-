@@ -6,34 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ __('portal.title', [], $l) }} — {{ config('app.name') }}</title>
-    {{-- The tenant's page, opened from an SMS on a basic phone: no scripts, no web fonts, small. --}}
-    <style>
-        body { margin:0; background:#f7f8f6; color:#1d2421; font-family:"Noto Sans Ethiopic","Nyala","Abyssinica SIL",system-ui,sans-serif; line-height:1.5; }
-        .wrap { max-width:520px; margin:0 auto; padding:16px; }
-        .card { background:#fff; border:1px solid #e1e5e2; border-radius:14px; padding:18px; margin-bottom:14px; }
-        h1 { font-size:1.3rem; margin:0 0 4px; }
-        h2 { font-size:1.05rem; margin:0 0 8px; }
-        .brand { font-weight:700; color:#0f6e4f; }
-        .muted { color:#5b6661; font-size:.9rem; }
-        .big { font-size:1.8rem; font-weight:700; }
-        .due { color:#b42318; }
-        .row { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #eef1ef; }
-        .amount { white-space:nowrap; }
-        .row:last-child { border-bottom:0; }
-        .btn { display:block; text-align:center; margin-top:12px; background:#0f6e4f; color:#fff; border:0; border-radius:10px; padding:14px; font:inherit; font-weight:600; text-decoration:none; width:100%; box-sizing:border-box; }
-        .ok { background:#e7f4ee; color:#0a5139; border-radius:10px; padding:12px; font-weight:600; margin-bottom:14px; }
-        .note { background:#fff4e5; border-radius:10px; padding:12px; }
-        .error { color:#b42318; font-size:.9rem; }
-        .pill { font-size:.8rem; border-radius:999px; padding:2px 10px; white-space:nowrap; align-self:flex-start; background:#fff4e5; }
-        .pill.done { background:#e7f4ee; }
-        a { color:#0f6e4f; }
-        label { display:block; font-weight:600; margin:12px 0 6px; }
-        select, textarea, input[type=file] { width:100%; box-sizing:border-box; font:inherit; padding:10px; border:1px solid #d5dbd7; border-radius:10px; background:#fff; }
-        textarea { min-height:80px; }
-        details summary { cursor:pointer; color:#0f6e4f; font-weight:600; margin-top:8px; }
-        .hp { position:absolute; left:-9999px; }
-        .lang { display:block; text-align:center; color:#0f6e4f; margin-top:8px; }
-    </style>
+    @include('web.style')
 </head>
 <body>
 <div class="wrap">
@@ -41,14 +14,14 @@
         <div class="ok" role="status">{{ __('repairs.page.sent', [], $l) }}</div>
     @endif
 
-    <div class="card">
-        <div class="brand">{{ config('app.name') }}</div>
+    <div class="hero">
+        <div class="bar">@include('web.brand')</div>
         <h1>{{ $p['tenant'] ? __('portal.hello', ['name' => $p['tenant']], $l) : __('portal.title', [], $l) }}</h1>
         <div class="muted">{{ $p['unit'] }} · {{ $p['property'] }}</div>
-        @unless ($p['active'])
-            <div class="note" style="margin-top:10px">{{ __('portal.ended', ['date' => $p['lease_to']], $l) }}</div>
-        @endunless
     </div>
+    @unless ($p['active'])
+        <div class="note">{{ __('portal.ended', ['date' => $p['lease_to']], $l) }}</div>
+    @endunless
 
     @if ($p['active'])
         <div class="card">
@@ -89,7 +62,7 @@
         @forelse ($p['payments'] as $pay)
             <div class="row">
                 <span>{{ $pay['date'] }}<br><span class="muted">{{ $pay['method'] }}</span></span>
-                <span style="text-align:right"><strong>{{ $pay['amount'] }}</strong><br><a href="{{ $pay['receipt_url'] }}">{{ __('portal.receipt', [], $l) }}</a></span>
+                <span><strong>{{ $pay['amount'] }}</strong><br><a href="{{ $pay['receipt_url'] }}">{{ __('portal.receipt', [], $l) }}</a></span>
             </div>
         @empty
             <div class="muted">{{ __('portal.no_payments', [], $l) }}</div>
@@ -153,8 +126,10 @@
     </div>
 
     <div class="muted" style="text-align:center">{{ __('portal.private', [], $l) }}</div>
-    <a class="lang" href="{{ route('privacy') }}">{{ __('privacy.title', [], $l) }}</a>
-    <a class="lang" href="?lang={{ $l === 'am' ? 'en' : 'am' }}">{{ $l === 'am' ? 'English' : 'አማርኛ' }}</a>
+    <div class="links">
+        <a href="{{ route('privacy') }}">{{ __('privacy.title', [], $l) }}</a>
+        · <a href="?lang={{ $l === 'am' ? 'en' : 'am' }}">{{ $l === 'am' ? 'English' : 'አማርኛ' }}</a>
+    </div>
 </div>
 </body>
 </html>

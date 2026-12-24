@@ -21,6 +21,14 @@ class LandingPageTest extends TestCase
         $html = $this->get('/?lang=am')->getContent();
 
         $this->assertLessThan(100 * 1024, strlen($html));
+
+        // Slow mobile data and visitors' privacy: nothing is loaded from other sites, and the pictures are light.
+        $this->assertDoesNotMatchRegularExpression('/(src|href)="(https?:)?\/\/(?!localhost)/', $html);
+        foreach (['am', 'en'] as $locale) {
+            $picture = "/images/app-{$locale}.webp";
+            $this->get("/?lang={$locale}")->assertSee($picture, false);
+            $this->assertLessThan(40 * 1024, filesize(public_path($picture)));
+        }
     }
 
     public function test_visitor_can_join_the_waitlist(): void
