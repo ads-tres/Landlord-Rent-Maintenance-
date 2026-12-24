@@ -2,22 +2,18 @@
 <html lang="{{ $pages[0]['locale'] }}">
 <head>
     <meta charset="utf-8">
+    @include('pdf.style', ['margin' => [50, 40]])
     <style>
-        @font-face { font-family: "Noto Sans Ethiopic"; font-weight: 400; src: url("{{ resource_path('fonts/NotoSansEthiopic-400.ttf') }}") format("truetype"); }
-        @font-face { font-family: "Noto Sans Ethiopic"; font-weight: 700; src: url("{{ resource_path('fonts/NotoSansEthiopic-700.ttf') }}") format("truetype"); }
-        @page { margin: 40px; }
-        body { font-family: "Noto Sans Ethiopic", sans-serif; color:#1d2421; font-size: 12px; line-height: 1.6; }
+        body { font-size: 12px; line-height: 1.6; }
         h1 { font-size: 18px; margin: 18px 0 10px; }
-        table { width:100%; border-collapse:collapse; margin: 10px 0; }
-        td { padding:6px 0; border-bottom:1px solid #e6e9e7; text-align:left; }
-        .right { text-align:right; }
-        .strong { font-weight:700; }
-        .muted { color:#5b6661; }
-        .sign { margin-top: 44px; border-top:1px solid #1d2421; width: 45%; padding-top: 4px; }
+        table { margin: 10px 0; }
+        td { padding:6px 0; }
+        .sign { margin-top: 44px; border-top:1px solid #14211b; width: 45%; padding-top: 4px; }
         .page-break { page-break-after: always; }
     </style>
 </head>
 <body>
+    @include('pdf.band')
 @foreach ($pages as $p)
     @php($l = $p['locale'])
     <div class="right muted">{{ __('rent_notice.date', ['date' => $p['today']], $l) }}</div>

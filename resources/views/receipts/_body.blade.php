@@ -2,7 +2,11 @@
 <div class="receipt">
     <div class="head">
         <div>
-            <div class="brand">{{ config('app.name') }}</div>
+            @if ($pdf ?? false)
+                @include('pdf.brand')
+            @else
+                <div class="brand">{{ config('app.name') }}</div>
+            @endif
             <div class="muted">{{ __('payments.receipt.title', [], $r['locale']) }}</div>
         </div>
         <div class="right">

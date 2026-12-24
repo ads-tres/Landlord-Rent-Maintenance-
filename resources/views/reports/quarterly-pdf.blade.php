@@ -2,32 +2,28 @@
 <html lang="{{ $locale }}">
 <head>
     <meta charset="utf-8">
+    @include('pdf.style', ['margin' => [46, 36]])
     <style>
-        @font-face { font-family: "Noto Sans Ethiopic"; font-weight: 400; src: url("{{ resource_path('fonts/NotoSansEthiopic-400.ttf') }}") format("truetype"); }
-        @font-face { font-family: "Noto Sans Ethiopic"; font-weight: 700; src: url("{{ resource_path('fonts/NotoSansEthiopic-700.ttf') }}") format("truetype"); }
-        @page { margin: 36px; }
-        body { font-family: "Noto Sans Ethiopic", sans-serif; color:#1d2421; font-size: 12px; line-height: 1.45; }
         h1 { font-size: 20px; margin: 0; }
-        .brand { color:#0f6e4f; font-weight:700; }
-        .muted { color:#5b6661; }
-        .total { font-size: 26px; font-weight:700; margin: 18px 0 2px; }
+        .total { font-size: 26px; font-weight:700; line-height: 1.2; }
         h2 { font-size: 14px; margin: 22px 0 6px; }
-        table { width:100%; border-collapse:collapse; }
-        th, td { padding:6px 0; border-bottom:1px solid #e6e9e7; text-align:left; }
+        table { }
+        th, td { padding:6px 0; }
         th { color:#5b6661; font-weight:400; }
-        .right { text-align:right; }
         .indent { padding-left: 16px; color:#5b6661; }
-        .strong { font-weight:700; }
         .note { margin-top: 26px; font-size: 10px; color:#5b6661; }
     </style>
 </head>
 <body>
-    <div class="brand">{{ config('app.name') }}</div>
+    @include('pdf.band')
+    @include('pdf.brand')
     <h1>{{ __('reports.title') }} · {{ $r['label'] }}</h1>
     <div class="muted">{{ $r['from_display'] }} – {{ $r['to_display'] }} · {{ $landlord }}</div>
 
-    <div class="total">{{ $birr($r['total']) }}</div>
-    <div class="muted">{{ trans_choice('reports.payments_count', $r['payments_count'], ['count' => $r['payments_count']]) }}</div>
+    <div class="panel" style="margin-top:14px">
+        <div class="total">{{ $birr($r['total']) }}</div>
+        <div class="muted">{{ trans_choice('reports.payments_count', $r['payments_count'], ['count' => $r['payments_count']]) }}</div>
+    </div>
 
     <h2>{{ __('reports.by_month') }}</h2>
     <table>
