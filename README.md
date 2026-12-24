@@ -455,6 +455,8 @@ A landlord can invite up to 5 caretakers by phone number (`GET|POST /team`, `DEL
   - voiding payments and deleting meters, bills or equipment
 - **Settings:** caretakers can't change rent reminders or online rent.
 - **ID numbers:** caretakers never get a saved tenant ID number, or photos of the signed lease (which show it). They can type one when adding a tenant, but not change it later.
+- **Tenant's name and phone:** a caretaker can't change them, because receipts and reminders go to that phone.
+- **Rent lost to vacancy:** left out of a unit's history for caretakers, as on Home.
 - **Attribution:** payments store `recorded_by` and repairs store `handled_by`. Resources show `recorded_by_name` and `handled_by_name` when a caretaker did it. Landlords on Telegram are told about payments their caretaker logs.
 - **Removing a caretaker:** signs them out on every device and blocks their login. Inviting them again restores access.
 
