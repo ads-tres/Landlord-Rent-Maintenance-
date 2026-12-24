@@ -128,6 +128,7 @@ class CaretakerTest extends TestCase
         $this->postJson('/api/v1/properties', ['name' => 'X'])->assertForbidden();
         $this->deleteJson("/api/v1/properties/{$this->property->id}")->assertForbidden();
         $this->postJson("/api/v1/leases/{$this->lease->id}/end", ['ended_on' => '2026-11-30'])->assertForbidden();
+        $this->deleteJson("/api/v1/leases/{$this->lease->id}")->assertForbidden();
         $this->deleteJson("/api/v1/payments/{$payment->id}")->assertForbidden();
         $this->getJson("/api/v1/tenants/{$this->lease->tenant_id}/export")->assertForbidden();
 

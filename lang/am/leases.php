@@ -11,4 +11,5 @@ return [
     'rent_change_started' => 'ይህ የኪራይ ለውጥ ተጀምሯል፤ መሰረዝ አይቻልም።',
     'deposit_above_limit' => 'ተቀማጩ ከ:months ወር ኪራይ (:max) መብለጥ አይችልም።',
     'not_draft' => 'ማስጀመር የሚቻለው ረቂቅ ውልን ብቻ ነው።',
+    'only_draft_removed' => 'ሊወገድ የሚችለው ረቂቅ ውል ብቻ ነው። ይህን ውል ለመጨረስ “ቤት መልቀቅ”ን ይጠቀሙ።',
 ];

@@ -11,4 +11,5 @@ return [
     'rent_change_started' => 'This rent change has already started and can\'t be cancelled.',
     'deposit_above_limit' => 'The deposit can be at most :months months\' rent: :max.',
     'not_draft' => 'Only a draft lease can be activated.',
+    'only_draft_removed' => 'Only a draft lease can be removed. Use “Move out” to end this one.',
 ];
