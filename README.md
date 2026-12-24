@@ -70,6 +70,7 @@ to localize messages.
 
 | GET / POST | `/leases` | `?status=&unit_id=&tenant_id=&ending_within_days=`. Create checks the 2-year minimum, marks the unit occupied and generates charges up to this month. `paid_through` (YYYY-MM, this month at most) skips the months already paid when a lease began earlier |
 | GET / PATCH | `/leases/{id}` | Includes balance, rent changes and a `directive_check` of missing lease fields. PATCH edits only `condition_notes` and `registered_at` |
+| DELETE | `/leases/{id}` | Drafts only, when an approved applicant changes their mind |
 | POST | `/leases/{id}/end` | `{ended_on}`. Frees the unit and removes unpaid charges for later months |
 | POST | `/leases/{id}/rent-change` | `{new_rent, effective_date}`. Refused above the yearly cap; reprices unpaid charges from that month |
 | GET | `/charges` | `?period=YYYY-MM&status=due\|partial\|paid\|late\|unpaid&lease_id=` |

@@ -35,6 +35,7 @@ class CaretakerLimits
         V1\TenantController::class.'@destroy',
         V1\TenantPrivacyController::class.'@*',
         V1\LeaseController::class.'@store',
+        V1\LeaseController::class.'@destroy',
         V1\LeaseController::class.'@end',
         V1\LeaseController::class.'@rentChange',
         V1\RentChangeController::class.'@*',

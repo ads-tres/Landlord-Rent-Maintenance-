@@ -42,7 +42,7 @@ class AnnouncementService
             'sms' => $smsCount,
             'segments_per_sms' => $segments,
             'sms_segments' => $smsCount * $segments,
-            'estimated_cost' => $price !== null ? (int) ($smsCount * $segments * (int) $price) : null,
+            'estimated_cost' => is_numeric($price) ? (int) ($smsCount * $segments * (int) $price) : null,
             'text' => $text,
         ];
     }

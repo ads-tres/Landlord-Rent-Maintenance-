@@ -188,6 +188,13 @@ class CompoundFeaturesTest extends TestCase
         $this->getJson("/api/v1/properties/{$this->property->id}/announcements")->assertJsonCount(1, 'data')->assertJsonPath('data.0.sms_count', 2);
     }
 
+    public function test_no_cost_is_shown_when_the_sms_price_is_not_set(): void
+    {
+        config(['sms.price_per_segment_santim' => '']); // a blank line in .env
+        $this->postJson("/api/v1/properties/{$this->property->id}/announcements/preview", ['body' => 'Hello'])
+            ->assertOk()->assertJsonPath('data.estimated_cost', null);
+    }
+
     public function test_equipment_service_tracking_and_reminders(): void
     {
         $id = $this->postJson("/api/v1/properties/{$this->property->id}/assets", [

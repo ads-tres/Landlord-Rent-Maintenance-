@@ -8,6 +8,7 @@ use App\Http\Requests\Api\RentChangeRequest;
 use App\Http\Requests\Api\StoreLeaseRequest;
 use App\Http\Requests\Api\UpdateLeaseRequest;
 use App\Http\Resources\LeaseResource;
+use App\Models\Application;
 use App\Models\Charge;
 use App\Models\Lease;
 use App\Models\PaymentAllocation;
@@ -22,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -188,6 +190,26 @@ class LeaseController extends Controller
         }
 
         return new LeaseResource($this->loadDetail($lease->refresh()));
+    }
+
+    /**
+     * DELETE /leases/{id} — only a draft, when the approved applicant changes their mind. The room
+     * can then be let or listed again; the application is deleted after the usual 30 days.
+     */
+    public function destroy(Lease $lease): Response
+    {
+        Gate::authorize('delete', $lease);
+        abort_unless($lease->status === Lease::STATUS_DRAFT, 409, __('leases.only_draft_removed'));
+
+        DB::transaction(function () use ($lease) {
+            Application::query()->where('lease_id', $lease->id)->update([
+                'status' => 'rejected',
+                'delete_after' => now()->addDays(Application::KEEP_DAYS),
+            ]);
+            $lease->delete();
+        });
+
+        return response()->noContent();
     }
 
     /**

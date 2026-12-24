@@ -86,7 +86,7 @@ Route::prefix('v1')->group(function () {
         Route::get('tenants/{tenant}/export', [TenantPrivacyController::class, 'export']);
         Route::post('tenants/{tenant}/anonymize', [TenantPrivacyController::class, 'anonymize']);
 
-        Route::apiResource('leases', LeaseController::class)->except('destroy');
+        Route::apiResource('leases', LeaseController::class);
         Route::post('leases/{lease}/end', [LeaseController::class, 'end']);
         Route::post('leases/{lease}/rent-change', [LeaseController::class, 'rentChange']);
         Route::delete('leases/{lease}/rent-changes/{rentChange}', [RentChangeController::class, 'destroy']);

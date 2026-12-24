@@ -196,6 +196,33 @@ class ListingTest extends TestCase
         $this->postJson("/api/v1/leases/{$leaseId}/activate", ['condition_notes' => 'x'])->assertStatus(409);
     }
 
+    public function test_a_draft_lease_can_be_removed_when_the_renter_backs_out(): void
+    {
+        $url = $this->publish($this->createListing());
+        $app = $this->applyAs($url, '0922000001', 'Mulu');
+        $leaseId = $this->patchJson("/api/v1/applications/{$app->id}", ['status' => 'approved'])->json('data.lease_id');
+
+        $this->deleteJson("/api/v1/leases/{$leaseId}")->assertNoContent();
+
+        $this->assertDatabaseMissing('leases', ['id' => $leaseId]);
+        $app->refresh();
+        $this->assertSame('rejected', $app->status);
+        $this->assertNull($app->lease_id);
+        $this->assertNotNull($app->delete_after);
+        $this->publish($this->createListing()); // the room can be advertised again
+    }
+
+    public function test_an_active_lease_cannot_be_removed(): void
+    {
+        $url = $this->publish($this->createListing());
+        $app = $this->applyAs($url, '0922000001', 'Mulu');
+        $leaseId = $this->patchJson("/api/v1/applications/{$app->id}", ['status' => 'approved'])->json('data.lease_id');
+        $this->postJson("/api/v1/leases/{$leaseId}/activate", ['condition_notes' => 'Good'])->assertOk();
+
+        $this->deleteJson("/api/v1/leases/{$leaseId}")->assertStatus(409);
+        $this->assertDatabaseHas('leases', ['id' => $leaseId, 'status' => 'active']);
+    }
+
     public function test_reports_suspend_a_listing(): void
     {
         $url = $this->publish($this->createListing());
