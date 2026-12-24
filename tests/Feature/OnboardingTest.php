@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Lease;
 use App\Models\Property;
+use App\Models\SmsMessage;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\Payments\PaymentRecorder;
@@ -47,6 +48,15 @@ class OnboardingTest extends TestCase
         $this->getJson('/api/v1/onboarding')
             ->assertJsonPath('data.done_count', 7)
             ->assertJsonPath('data.completed', true); // Telegram and a caretaker are optional
+    }
+
+    public function test_another_landlords_messages_do_not_tick_a_step(): void
+    {
+        $other = User::factory()->create();
+        SmsMessage::query()->create(['landlord_id' => $other->id, 'to' => '+251911000001', 'channel' => 'sms', 'kind' => SmsMessage::KIND_PORTAL, 'body' => 'x', 'segments' => 1, 'status' => 'sent']);
+
+        $this->actingAsLandlord(User::factory()->create());
+        $this->assertFalse($this->steps()['tenant_page']);
     }
 
     public function test_checklist_can_be_hidden_and_is_for_landlords_only(): void
