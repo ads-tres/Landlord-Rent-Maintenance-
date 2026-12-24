@@ -5,52 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name') }} — {{ __('landing.title') }}</title>
     <meta name="description" content="{{ __('landing.tagline') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
-    {{-- Kept small on purpose: no JS framework, one font, inline CSS (target < 100 KB on slow mobile data). --}}
+    @include('web.style')
     <style>
-        :root { --green:#0f6e4f; --green-dark:#0a5139; --ink:#1d2421; --muted:#5b6661; --bg:#f7f8f6; --card:#fff; --line:#e1e5e2; }
-        * { box-sizing: border-box; }
-        body { margin:0; font-family:"Noto Sans Ethiopic", system-ui, sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
-        .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
-        header { display:flex; justify-content:space-between; align-items:center; padding:16px 0; }
-        .brand { font-weight:700; font-size:1.25rem; color:var(--green); text-decoration:none; }
-        .lang { color:var(--green); font-weight:600; text-decoration:none; border:1px solid var(--green); border-radius:999px; padding:4px 14px; }
-        .hero { padding: 40px 0 32px; }
-        h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height:1.25; margin:0 0 12px; }
-        .tagline { font-size:1.15rem; color:var(--muted); margin:0 0 24px; }
-        .btn { display:inline-block; background:var(--green); color:#fff; border:0; border-radius:10px; padding:14px 22px; font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
-        .btn:hover { background:var(--green-dark); }
-        section { padding: 28px 0; }
-        h2 { font-size:1.4rem; margin:0 0 16px; }
-        ul.problems { padding-left:20px; margin:0; }
-        ul.problems li { margin-bottom:8px; }
-        .grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-        .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
-        .card h3 { margin:0 0 6px; font-size:1.05rem; color:var(--green-dark); }
-        .card p { margin:0; color:var(--muted); }
-        form .field { margin-bottom:16px; }
-        label { display:block; font-weight:600; margin-bottom:6px; }
-        input, select, textarea { width:100%; font:inherit; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
-        textarea { min-height:90px; resize:vertical; }
-        .error { color:#b42318; font-size:.9rem; margin-top:4px; }
-        .notice { background:#e7f4ee; border:1px solid #b9e0cd; color:var(--green-dark); padding:14px; border-radius:10px; margin-bottom:16px; font-weight:600; }
-        .small { font-size:.85rem; color:var(--muted); }
-        .hp { position:absolute; left:-9999px; }
-        footer { padding:24px 0 40px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); margin-top:16px; }
+        .wrap { max-width:1000px; }
+        header { display:flex; justify-content:space-between; align-items:center; padding:4px 0 16px; }
+        .lang { color:#0f6e4f; font-weight:600; text-decoration:none; background:#fff; border:1px solid #cfd7d2; border-radius:999px; padding:6px 16px; }
+        .hero { display:grid; gap:28px; padding:32px 24px 18px; border-radius:28px; }
+        .hero h1 { font-size:clamp(1.75rem,5vw,2.7rem); line-height:1.25; margin:0 0 12px; }
+        .tagline { font-size:1.15rem; color:#cfe0d8; margin:0; }
+        .hero .btn, form .btn { display:inline-block; width:auto; padding:14px 26px; }
+        .hero .btn { background:#d9a94a; color:#14211b; margin-top:24px; }
+        .hero .btn:hover { background:#e6bd68; }
+        .phone { display:block; width:min(260px,76%); height:auto; aspect-ratio:480/800; object-fit:cover; object-position:top; margin:0 auto; border:6px solid #062a1f; border-bottom:0; border-radius:28px 28px 0 0; }
+        section { padding:32px 0 0; }
+        h2 { font-size:1.4rem; margin:0 0 14px; }
+        .problems, .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin:0; padding:0; list-style:none; }
+        .problems li { padding:4px 0 4px 26px; position:relative; }
+        .problems li:before, .grid h3:before { content:""; position:absolute; left:4px; top:12px; width:9px; height:9px; background:#d9a94a; transform:rotate(45deg); }
+        .grid .card { margin:0; }
+        .grid h3 { position:relative; padding-left:26px; margin:0 0 6px; font-size:1.05rem; }
+        .grid h3:before { top:8px; }
+        .grid p { margin:0; color:#5b6661; }
+        #join .card { max-width:620px; margin:0 auto; padding:24px; }
+        .small { font-size:.85rem; color:#5b6661; }
+        footer { padding:24px 0 40px; color:#5b6661; font-size:.85rem; }
+        @media (min-width:760px) {
+            .hero { grid-template-columns:1.25fr 1fr; align-items:center; padding:0 48px 18px; }
+            .phone { width:270px; margin-top:44px; aspect-ratio:480/720; }
+        }
     </style>
 </head>
 <body>
 <div class="wrap">
     <header>
-        <a class="brand" href="{{ route('landing') }}">{{ config('app.name') }}</a>
+        <a class="bar" href="{{ route('landing') }}">@include('web.brand')</a>
         <a class="lang" href="?lang={{ app()->getLocale() === 'am' ? 'en' : 'am' }}">{{ __('landing.language') }}</a>
     </header>
 
     <div class="hero">
-        <h1>{{ __('landing.title') }}</h1>
-        <p class="tagline">{{ __('landing.tagline') }}</p>
-        <a class="btn" href="#join">{{ __('landing.cta') }}</a>
+        <div>
+            <h1>{{ __('landing.title') }}</h1>
+            <p class="tagline">{{ __('landing.tagline') }}</p>
+            <a class="btn" href="#join">{{ __('landing.cta') }}</a>
+        </div>
+        <img class="phone" src="/images/app-{{ app()->getLocale() === 'am' ? 'am' : 'en' }}.webp" width="480" height="800" alt="">
     </div>
 
     <section>
@@ -80,7 +78,7 @@
             <p class="small">{{ __('landing.form_intro') }}</p>
 
             @if (session('joined'))
-                <div class="notice" role="status">{{ __('landing.joined') }}</div>
+                <div class="ok" role="status">{{ __('landing.joined') }}</div>
             @endif
 
             <form method="POST" action="{{ route('waitlist.store') }}" novalidate>

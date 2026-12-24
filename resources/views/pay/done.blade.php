@@ -1,6 +1,7 @@
 @extends('pay.layout')
 @section('title', __('chapa.page_title'))
 @section('content')
+    <div class="bar">@include('web.brand')</div>
     <div class="card">
         @if ($status === 'success')
             <div class="ok">{{ __('chapa.paid') }}</div>
