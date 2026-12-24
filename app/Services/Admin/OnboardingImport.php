@@ -24,7 +24,8 @@ use Illuminate\Support\Facades\DB;
  *
  * One row per unit. Leave the tenant columns empty for a vacant unit.
  * Dates are Gregorian (2026-11-15), or Ethiopian with an "EC" / "ዓ.ም" suffix (2019-03-06 EC).
- * paid_through (YYYY-MM, Gregorian month) records rent already paid as one opening payment.
+ * paid_through (YYYY-MM, Gregorian month): months up to it are not charged. Any part after the current
+ * month is recorded as one opening payment.
  */
 class OnboardingImport
 {
@@ -187,6 +188,7 @@ class OnboardingImport
                     'monthly_rent' => $row['monthly_rent'],
                     'deposit' => $row['deposit'],
                     'due_day' => $row['due_day'],
+                    'first_charge_period' => RentSchedule::firstChargePeriod($row['paid_through'], $row['lease_start']),
                     'condition_notes' => $row['condition_notes'],
                     'status' => Lease::STATUS_ACTIVE,
                 ]);

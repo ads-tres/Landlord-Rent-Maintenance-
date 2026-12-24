@@ -24,7 +24,7 @@ class Lease extends Model
 
     protected $fillable = [
         'unit_id', 'tenant_id', 'start_date', 'end_date', 'terminated_on', 'monthly_rent', 'deposit',
-        'due_day', 'due_calendar', 'condition_notes', 'extra_terms', 'registered_at', 'registration_number', 'registration_office', 'status', 'repair_token', 'pay_token', 'portal_token',
+        'due_day', 'due_calendar', 'first_charge_period', 'condition_notes', 'extra_terms', 'registered_at', 'registration_number', 'registration_office', 'status', 'repair_token', 'pay_token', 'portal_token',
     ];
 
     protected $attributes = [

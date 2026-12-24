@@ -99,5 +99,7 @@ return [
         'asking_rent' => 'የሚጠየቀው ኪራይ',
         'available_from' => 'ክፍት የሚሆንበት ቀን',
         'period' => 'ወር',
+        'condition_notes' => 'የቤቱ ሁኔታ',
+        'paid_through' => 'ኪራይ የተከፈለበት የመጨረሻ ወር',
     ],
 ];

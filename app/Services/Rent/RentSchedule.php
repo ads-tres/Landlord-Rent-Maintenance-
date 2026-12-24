@@ -16,12 +16,13 @@ use Illuminate\Support\Collection;
  * - Each charge is due on the lease's due day, clamped to the month's length
  *   (due day 30 in February is the 28th or 29th) and never before the start date.
  * - Charges are only created up to the current month; the daily job adds the rest.
+ * - Months before the lease's first_charge_period were paid before the landlord used the app: no charge.
  * - Periods follow the Gregorian calendar for now. Ethiopian-month periods are
  *   planned with the calendar feature.
  */
 class RentSchedule
 {
-    /** @return list<string> every period (YYYY-MM) in the lease term */
+    /** @return list<string> every period (YYYY-MM) in the lease term that the app charges rent for */
     public function periods(Lease $lease): array
     {
         $start = CarbonImmutable::parse($lease->start_date)->startOfDay();
@@ -39,7 +40,23 @@ class RentSchedule
             $periods[] = $first->addMonthsNoOverflow($i)->format('Y-m');
         }
 
-        return $periods;
+        return $lease->first_charge_period === null
+            ? $periods
+            : array_values(array_filter($periods, fn (string $p) => $p >= $lease->first_charge_period));
+    }
+
+    /**
+     * The first month to charge when rent is already paid through $paidThrough (YYYY-MM).
+     * Only months up to the current one are skipped: rent paid further ahead is recorded as a
+     * payment, so it is refunded if the tenant leaves early. Null: charge from the start.
+     */
+    public static function firstChargePeriod(?string $paidThrough, CarbonInterface|string $start): ?string
+    {
+        $last = min($paidThrough ?? '', now()->format('Y-m'));
+
+        return $last < CarbonImmutable::parse($start)->format('Y-m')
+            ? null
+            : CarbonImmutable::createFromFormat('!Y-m', $last)->addMonth()->format('Y-m');
     }
 
     public function dueDate(Lease $lease, string $period): CarbonImmutable

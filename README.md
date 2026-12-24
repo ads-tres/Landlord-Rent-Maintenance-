@@ -68,7 +68,7 @@ to localize messages.
 | GET / POST | `/tenants` | `?q=` search; create requires `privacy_notice_shown: true` |
 | GET / PATCH / DELETE | `/tenants/{id}` | `id_number` only shown on the detail view |
 
-| GET / POST | `/leases` | `?status=&unit_id=&tenant_id=&ending_within_days=`. Create checks the 2-year minimum, marks the unit occupied and generates charges up to this month |
+| GET / POST | `/leases` | `?status=&unit_id=&tenant_id=&ending_within_days=`. Create checks the 2-year minimum, marks the unit occupied and generates charges up to this month. `paid_through` (YYYY-MM, this month at most) skips the months already paid when a lease began earlier |
 | GET / PATCH | `/leases/{id}` | Includes balance, rent changes and a `directive_check` of missing lease fields. PATCH edits only `condition_notes` and `registered_at` |
 | POST | `/leases/{id}/end` | `{ended_on}`. Frees the unit and removes unpaid charges for later months |
 | POST | `/leases/{id}/rent-change` | `{new_rent, effective_date}`. Refused above the yearly cap; reprices unpaid charges from that month |
@@ -185,7 +185,7 @@ Phone numbers are accepted as `09…`, `07…`, `2519…` or `+2519…` and stor
   **Make pilot** to create the landlord account.
 - **Notebook import:** download the CSV template, fill one row per unit from the landlord's notebook (dates
   in Gregorian or Ethiopian with `EC`), upload, check the preview, then confirm. It creates properties,
-  units, tenants, leases and charges, plus an opening payment for `paid_through`.
+  units, tenants, leases and charges, and no charges for months up to `paid_through` (rent paid ahead of the current month is recorded as an opening payment).
 - **Settings:** the yearly rent cap.
 
 ## Compound features

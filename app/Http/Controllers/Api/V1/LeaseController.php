@@ -22,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -71,7 +72,8 @@ class LeaseController extends Controller
             }
 
             $lease = new Lease([
-                ...$data,
+                ...Arr::except($data, 'paid_through'),
+                'first_charge_period' => RentSchedule::firstChargePeriod($data['paid_through'] ?? null, $data['start_date']),
                 'due_day' => $data['due_day'] ?? CarbonImmutable::parse($data['start_date'])->day,
                 'status' => Lease::STATUS_ACTIVE,
             ]);

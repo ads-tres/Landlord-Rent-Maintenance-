@@ -144,7 +144,7 @@ class AdminTest extends TestCase
 
         $this->post("/admin/landlords/{$landlord->id}/import/confirm")
             ->assertRedirect("/admin/landlords/{$landlord->id}")
-            ->assertSessionHas('status', fn ($s) => str_contains($s, '1 properties, 3 units, 2 tenants, 2 leases, 1 opening payments'));
+            ->assertSessionHas('status', fn ($s) => str_contains($s, '1 properties, 3 units, 2 tenants, 2 leases, 0 opening payments'));
 
         $this->assertSame(3, Unit::query()->withoutGlobalScopes()->where('landlord_id', $landlord->id)->count());
         $this->assertSame(2, Unit::query()->withoutGlobalScopes()->where('status', 'occupied')->count());
@@ -153,8 +153,9 @@ class AdminTest extends TestCase
         $room1 = Lease::query()->withoutGlobalScopes()->whereHas('tenant', fn ($q) => $q->withoutGlobalScopes()->where('full_name', 'Almaz Tesfaye'))->sole();
         $this->assertSame('2028-08-31', $room1->end_date->toDateString());
         $statuses = Charge::query()->withoutGlobalScopes()->where('lease_id', $room1->id)->orderBy('period')->pluck('status', 'period')->all();
-        $this->assertSame(['2026-09' => 'paid', '2026-10' => 'paid', '2026-11' => 'late'], $statuses);
-        $this->assertSame(2_400_000, (int) Payment::query()->withoutGlobalScopes()->where('lease_id', $room1->id)->sum('amount'));
+        // Months already paid are not charged, and not counted as money received this month.
+        $this->assertSame(['2026-11' => 'late'], $statuses);
+        $this->assertSame(0, Payment::query()->withoutGlobalScopes()->where('lease_id', $room1->id)->count());
 
         // The landlord sees it all in the app.
         $this->actingAsLandlord($landlord);
@@ -162,6 +163,23 @@ class AdminTest extends TestCase
             ->assertJsonCount(3, 'data')
             ->assertJsonPath('data.0.label', 'Room 1')
             ->assertJsonPath('data.2.label', 'Room 3');
+    }
+
+    public function test_import_records_rent_paid_ahead_as_a_payment(): void
+    {
+        $landlord = User::factory()->create();
+        $this->actingAs($this->admin, 'web');
+        $ahead = now()->startOfMonth()->addMonths(2)->format('Y-m');
+
+        $this->post("/admin/landlords/{$landlord->id}/import", ['file' => $this->csv([
+            ['property' => 'A', 'unit' => '1', 'tenant_name' => 'X', 'tenant_phone' => '0911000000', 'monthly_rent_birr' => '5000', 'lease_start' => '2026-01-01', 'paid_through' => $ahead],
+        ])])->assertOk();
+        $this->post("/admin/landlords/{$landlord->id}/import/confirm")->assertRedirect();
+
+        // Only the two months after this one: they are refundable if the tenant leaves early.
+        $this->assertSame(1_000_000, (int) Payment::query()->withoutGlobalScopes()->sum('amount'));
+        $this->assertSame(['paid', 'paid'], Charge::query()->withoutGlobalScopes()->pluck('status')->all());
+        $this->assertSame($ahead, Charge::query()->withoutGlobalScopes()->max('period'));
     }
 
     public function test_import_shows_errors_and_saves_nothing(): void

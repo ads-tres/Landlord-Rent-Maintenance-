@@ -27,6 +27,7 @@ class LeaseResource extends JsonResource
             'deposit' => $this->deposit,
             'due_day' => $this->due_day,
             'due_calendar' => $this->due_calendar,
+            'first_charge_period' => $this->first_charge_period,
             'condition_notes' => $this->condition_notes,
             'extra_terms' => $this->extra_terms,
             'registered_at' => $this->registered_at?->toDateString(),
@@ -62,8 +63,8 @@ class LeaseResource extends JsonResource
                 $this->relationLoaded('tenant') && $this->relationLoaded('landlord'),
                 fn () => $this->directiveCheck(),
             ),
-            'balance' => $this->when(isset($this->charges_due_sum), fn () => [
-                'charged' => (int) $this->charges_due_sum,
+            'balance' => $this->when(array_key_exists('charges_due_sum', $this->resource->getAttributes()), fn () => [
+                'charged' => (int) $this->charges_due_sum, // null when nothing is charged yet
                 'paid' => (int) ($this->charges_paid_sum ?? 0),
                 'outstanding' => (int) $this->charges_due_sum - (int) ($this->charges_paid_sum ?? 0),
             ]),
