@@ -2,6 +2,7 @@
 
 return [
     'unit_not_vacant' => 'ማስታወቂያ ሊወጣ የሚችለው ለባዶ ቤት ብቻ ነው።',
+    'reported_too_often' => 'ይህ ማስታወቂያ ሪፖርት ስለተደረገበት እንደገና ማውጣት አይቻልም።',
     'already_listed' => 'ይህ ቤት ክፍት ማስታወቂያ አለው።',
     'verify_phone_first' => 'ማስታወቂያ ከማውጣትዎ በፊት በስልክ ቁጥርዎ ይግቡ።',
     'closed' => 'ይህ ማስታወቂያ ተዘግቷል።',
@@ -35,5 +36,6 @@ return [
     'new_application' => 'ለ:unit አዲስ ማመልከቻ። ለማየት :app ይክፈቱ።',
     'sms_approved' => 'ለ:place ያቀረቡት ማመልከቻ ተቀባይነት አግኝቷል። አከራዩ ስለ ውሉ ይደውልልዎታል። - :app',
     'sms_not_selected' => 'ለ:place ስላመለከቱ እናመሰግናለን። ሌላ አመልካች ተመርጧል። - :app',
-    'vacancy_reminder' => ':unit በ:property ለ:months ወራት ባዶ ሆኗል። የአዲስ አበባ ደንብ ከ6 ወር በላይ ሳይከራይ መቆየትን እንደ ጥሰት ይቆጥራል። በ:app ማስታወቂያ ያውጡ።',
+    'expired_alert' => 'የ:unit (:property) ማስታወቂያ ጊዜው አልፎ ተዘግቷል። ቤቱ አሁንም ባዶ ከሆነ በ:app እንደገና ያውጡት።',
+    'vacancy_reminder' => ':unit (:property) ለ:months ወራት ባዶ ሆኗል። የአዲስ አበባ ደንብ ከ6 ወር በላይ ሳይከራይ መቆየትን እንደ ጥሰት ይቆጥራል። በ:app ማስታወቂያ ያውጡ።',
 ];

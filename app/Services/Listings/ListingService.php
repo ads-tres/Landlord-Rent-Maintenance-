@@ -79,15 +79,43 @@ class ListingService
         if ($listing->unit->status !== Unit::STATUS_VACANT) {
             throw ValidationException::withMessages(['status' => __('listings.unit_not_vacant')]);
         }
+        if ($listing->report_count >= Listing::REPORTS_TO_SUSPEND) {
+            throw ValidationException::withMessages(['status' => __('listings.reported_too_often')]);
+        }
+        if ($this->anotherIsOpen($listing)) {
+            throw ValidationException::withMessages(['status' => __('listings.already_listed')]);
+        }
 
-        $listing->update([
-            'status' => Listing::STATUS_LIVE,
-            'published_at' => $listing->published_at ?? now(),
-            'expires_at' => now()->addDays(Listing::DAYS_LIVE),
-            'closed_at' => null,
-        ]);
+        DB::transaction(function () use ($listing) {
+            if ($listing->status === Listing::STATUS_CLOSED) {
+                // Back up again: people who applied before and weren't turned down can still be chosen.
+                $listing->applications()->whereNotNull('phone_verified_at')->whereNotIn('status', ['approved', 'rejected'])->update(['delete_after' => null]);
+            }
+            $listing->update([
+                'status' => Listing::STATUS_LIVE,
+                'published_at' => $listing->published_at ?? now(),
+                'expires_at' => now()->addDays(Listing::DAYS_LIVE),
+                'closed_at' => null,
+            ]);
+        });
 
         return $listing;
+    }
+
+    /** Whether the app should offer to publish: a draft, or a closed advert for a home that is still empty. */
+    public function canPublish(Listing $listing): bool
+    {
+        return $listing->status !== Listing::STATUS_SUSPENDED
+            && ! $listing->isLive()
+            && $listing->report_count < Listing::REPORTS_TO_SUSPEND
+            && $listing->unit?->status === Unit::STATUS_VACANT
+            && ! $this->anotherIsOpen($listing);
+    }
+
+    private function anotherIsOpen(Listing $listing): bool
+    {
+        return Listing::query()->where('unit_id', $listing->unit_id)->whereKeyNot($listing->id)
+            ->whereIn('status', [Listing::STATUS_DRAFT, Listing::STATUS_LIVE, Listing::STATUS_SUSPENDED])->exists();
     }
 
     public function close(Listing $listing): Listing
@@ -96,6 +124,7 @@ class ListingService
             $listing->update(['status' => Listing::STATUS_CLOSED, 'closed_at' => now()]);
             $listing->applications()
                 ->where('status', '!=', 'approved')
+                ->whereNull('delete_after') // the others already have an earlier date
                 ->update(['delete_after' => now()->addDays(Application::KEEP_DAYS)]);
         });
 

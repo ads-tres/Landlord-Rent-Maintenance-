@@ -207,16 +207,22 @@ class ArrearsService
                 if ($late) {
                     $plan->update(['status' => 'broken']);
                     $this->log($lease, 'note', null, $this->overdue($lease), __('arrears.plan_broken', [], $lease->landlord?->locale ?: 'am'));
+                    if ($lease->landlord) {
+                        $this->sms->toLandlord($lease->landlord, SmsMessage::KIND_ARREARS, __('arrears.plan_broken_alert', ['unit' => $lease->unit->label], $lease->landlord->locale ?: 'am'), $lease);
+                    }
                     $counts['broken']++;
 
                     return;
                 }
-                $next = $plan->instalments->firstWhere('id', $p['next']['id']);
-                if ($next && ! $next->reminded_at && $next->due_date->isTomorrow() && ! $lease->tenant?->reminders_opt_out) {
+                $next = $plan->instalments->first(fn ($i) => $i->due_date->isTomorrow());
+                // What brings the plan up to date tomorrow: less if they paid part of it already,
+                // more if the instalment before it was missed.
+                $toPay = $next ? (int) $plan->instalments->filter(fn ($i) => $i->due_date->lte($next->due_date))->sum('amount') - $p['paid'] : 0;
+                if ($next && $toPay > 0 && ! $next->reminded_at && ! $lease->tenant?->reminders_opt_out) {
                     $locale = $lease->landlord?->locale ?: 'am';
                     $calendar = $lease->landlord?->calendar_pref ?: DateDisplay::GREGORIAN;
                     $this->sms->toTenant($lease->tenant, SmsMessage::KIND_ARREARS, __('arrears.sms.instalment', [
-                        'amount' => ReceiptData::birr($next->amount, $locale),
+                        'amount' => ReceiptData::birr($toPay, $locale),
                         'date' => DateDisplay::date($next->due_date, $locale, $calendar),
                         'unit' => $lease->unit->label,
                         'app' => config('app.name'),

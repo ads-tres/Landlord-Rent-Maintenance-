@@ -24,7 +24,8 @@ Schedule::command('backup:database')->dailyAt('02:10')->withoutOverlapping()->on
 Schedule::command('assets:remind')->dailyAt('08:10')->withoutOverlapping()->onOneServer();
 
 // Listings: expire after 30 days, delete old applications, remind about long vacancies.
-Schedule::command('listings:daily')->dailyAt('03:10')->withoutOverlapping()->onOneServer();
+// In the morning, because landlords get alerts from it.
+Schedule::command('listings:daily')->dailyAt('08:40')->withoutOverlapping()->onOneServer();
 
 // Chapa: catch payments whose webhook didn't arrive.
 Schedule::command('chapa:reconcile')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();

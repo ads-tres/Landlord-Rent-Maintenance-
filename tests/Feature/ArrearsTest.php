@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Models\Lease;
 use App\Models\PaymentPlan;
 use App\Models\Property;
+use App\Models\TelegramLink;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\Payments\PaymentRecorder;
 use App\Services\Rent\RentSchedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ArrearsTest extends TestCase
@@ -120,6 +122,41 @@ class ArrearsTest extends TestCase
         app(PaymentRecorder::class)->record($this->lease->refresh(), ['amount' => 1_000_000, 'paid_at' => '2026-11-26', 'method' => 'cash']);
         $this->artisan('arrears:plans')->expectsOutput('Reminded 0, completed 1, broken 0.');
         $this->assertSame('completed', PaymentPlan::query()->value('status'));
+    }
+
+    public function test_instalment_reminder_asks_for_what_is_left(): void
+    {
+        $this->postJson("/api/v1/leases/{$this->lease->id}/payment-plan", ['instalments' => [
+            ['due_date' => '2026-11-25', 'amount' => 1_000_000],
+            ['due_date' => '2026-12-01', 'amount' => 1_000_000],
+        ], 'notify_tenant' => false])->assertOk();
+        app(PaymentRecorder::class)->record($this->lease->refresh(), ['amount' => 300_000, 'paid_at' => '2026-11-20', 'method' => 'cash']);
+
+        $this->travelTo('2026-11-24 09:00');
+        $this->artisan('arrears:plans');
+        $this->assertStringContainsString('instalment of Br 7,000 for Room 1', $this->sms->sent[0]['message']);
+
+        // The first one was missed: the next reminder covers both.
+        $this->travelTo('2026-11-30 09:00');
+        $this->artisan('arrears:plans')->expectsOutput('Reminded 1, completed 0, broken 0.');
+        $this->assertStringContainsString('instalment of Br 17,000 for Room 1', $this->sms->sent[1]['message']);
+    }
+
+    public function test_the_landlord_is_told_once_when_a_plan_breaks(): void
+    {
+        config(['telegram.token' => 'TEST']);
+        Http::fake(['*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
+        TelegramLink::query()->create(['landlord_id' => $this->landlord->id, 'linkable_type' => $this->landlord->getMorphClass(), 'linkable_id' => $this->landlord->id, 'chat_id' => 9, 'consented_at' => now()]);
+        $this->postJson("/api/v1/leases/{$this->lease->id}/payment-plan", ['instalments' => [
+            ['due_date' => '2026-11-25', 'amount' => 2_000_000],
+        ], 'notify_tenant' => false])->assertOk();
+
+        $this->travelTo('2026-12-03 09:00');
+        $this->artisan('arrears:plans');
+        $this->artisan('arrears:plans');
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($r) => str_contains((string) $r['text'], 'Payment plan for Room 1 is broken') && ! str_contains((string) $r['text'], $this->lease->tenant->full_name));
     }
 
     public function test_a_plan_a_week_behind_is_broken(): void

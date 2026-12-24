@@ -214,7 +214,7 @@ Phone numbers are accepted as `09…`, `07…`, `2519…` or `+2519…` and stor
   - Only phone-verified landlords can publish.
   - Listings expire after 30 days.
   - Three reports suspend a listing (logged).
-- `listings:daily` (03:10) closes expired listings and deletes applications that weren't approved after
+- `listings:daily` (08:40) closes expired listings (and tells the landlord if the home is still empty) and deletes applications that weren't approved after
   30 days (unverified ones after a day). It also reminds landlords at 3 and 5 months of vacancy
   (`units.vacant_since`, tracked on status changes), since over 6 months unrented is a violation under
   directive 7/2024.

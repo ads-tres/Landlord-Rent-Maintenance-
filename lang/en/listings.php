@@ -2,6 +2,7 @@
 
 return [
     'unit_not_vacant' => 'Only a vacant unit can be listed.',
+    'reported_too_often' => 'People reported this advert, so it cannot be published again.',
     'already_listed' => 'This unit already has an open listing.',
     'verify_phone_first' => 'Log in with your phone number before publishing a listing.',
     'closed' => 'This listing is closed.',
@@ -35,5 +36,6 @@ return [
     'new_application' => 'New application for :unit. Open :app to see it.',
     'sms_approved' => 'Your application for :place was accepted. The landlord will call you about the lease. - :app',
     'sms_not_selected' => 'Thank you for applying for :place. Another applicant was chosen. - :app',
+    'expired_alert' => 'The advert for :unit at :property has expired and closed. If it is still empty, publish it again in :app.',
     'vacancy_reminder' => ':unit at :property has been empty for :months months. Addis rules count over 6 months unrented as a violation. List it in :app.',
 ];
