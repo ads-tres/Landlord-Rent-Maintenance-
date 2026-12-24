@@ -123,7 +123,8 @@ class MoveOutController extends Controller
         return ['moved_out_on' => [
             $required ? 'required' : 'sometimes', 'date_format:Y-m-d',
             'after_or_equal:'.$lease->start_date->toDateString(),
-            'before_or_equal:'.$lease->end_date->toDateString(),
+            // A tenant may stay past the end of the lease.
+            'before_or_equal:'.max($lease->end_date, today())->toDateString(),
         ]];
     }
 

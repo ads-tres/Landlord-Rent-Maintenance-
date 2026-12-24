@@ -16,7 +16,7 @@ class LeaseEnder
         DB::transaction(function () use ($lease, $endedOn) {
             $lease->update([
                 'status' => Lease::STATUS_ENDED,
-                'terminated_on' => $endedOn->lessThan($lease->end_date) ? $endedOn : null,
+                'terminated_on' => $endedOn->isSameDay($lease->end_date) ? null : $endedOn,
             ]);
 
             $lease->charges()

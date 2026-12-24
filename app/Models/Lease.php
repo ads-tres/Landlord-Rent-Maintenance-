@@ -110,10 +110,10 @@ class Lease extends Model
         $query->where('status', self::STATUS_ACTIVE);
     }
 
-    /** Active leases whose end date falls within the next $days days. */
+    /** Active leases ending within the next $days days, or already past their end and neither renewed nor ended. */
     public function scopeEndingWithin(Builder $query, int $days): void
     {
-        $query->active()->whereBetween('end_date', [today(), today()->addDays($days)]);
+        $query->active()->where('end_date', '<=', today()->addDays($days));
     }
 
     public function unit(): BelongsTo

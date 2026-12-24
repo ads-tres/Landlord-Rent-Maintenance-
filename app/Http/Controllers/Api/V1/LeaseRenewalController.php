@@ -24,14 +24,14 @@ class LeaseRenewalController extends Controller
     public function check(Lease $lease, RentRules $rules, RentSchedule $schedule): JsonResponse
     {
         Gate::authorize('view', $lease);
-        $from = CarbonImmutable::parse($lease->end_date)->addDay();
+        $from = LeaseRenewer::rentFrom($lease);
         $rent = $schedule->rentFor($lease, $from->format('Y-m'));
         $nextIncrease = $rules->nextIncreaseDate($lease, $from);
         $tooSoon = $nextIncrease->greaterThan($from);
 
         return response()->json(['data' => [
             'current_end_date' => $lease->end_date->toDateString(),
-            'suggested_end_date' => $from->addYears(RentRules::MIN_LEASE_YEARS)->subDay()->toDateString(),
+            'suggested_end_date' => LeaseRenewer::suggestedEnd($lease)->toDateString(),
             'rent_from' => $from->toDateString(),
             'current_rent' => $rent,
             // No increase if the rent went up less than a year before.
@@ -50,7 +50,7 @@ class LeaseRenewalController extends Controller
     {
         Gate::authorize('update', $lease);
         $data = $request->validate([
-            'new_end_date' => ['required', 'date_format:Y-m-d', 'after:'.$lease->end_date->toDateString(), 'before_or_equal:'.$lease->end_date->copy()->addYears(5)->toDateString()],
+            'new_end_date' => ['required', 'date_format:Y-m-d', 'after:'.$lease->end_date->toDateString(), 'after_or_equal:today', 'before_or_equal:'.max($lease->end_date, today())->copy()->addYears(5)->toDateString()],
             'new_rent' => ['sometimes', 'nullable', 'integer', 'min:100', 'max:10000000000'],
             'notify_tenant' => ['sometimes', 'boolean'],
         ]);
