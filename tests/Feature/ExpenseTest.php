@@ -43,6 +43,30 @@ class ExpenseTest extends TestCase
         $this->actingAsLandlord($this->landlord);
     }
 
+    /** Phones send these forms as multipart, where every value is text. The app needs numbers back. */
+    public function test_forms_with_photos_answer_with_numbers(): void
+    {
+        $json = ['Accept' => 'application/json'];
+
+        $expense = $this->post('/api/v1/expenses', [
+            'property_id' => (string) $this->property->id, 'unit_id' => (string) $this->unit->id, 'category' => 'repair',
+            'amount' => '150000', 'spent_on' => '2026-11-10',
+        ], $json)->assertCreated()->json('data');
+        $this->assertSame([$this->property->id, $this->unit->id, 150_000], [$expense['property_id'], $expense['unit_id'], $expense['amount']]);
+
+        $repair = $this->post('/api/v1/maintenance', ['unit_id' => (string) $this->unit->id, 'title' => 'Leaking tap', 'category' => 'plumbing'], $json)
+            ->assertCreated()->json('data');
+        $this->assertSame([$this->unit->id, $this->lease->id], [$repair['unit_id'], $repair['lease_id']]);
+
+        $meter = $this->postJson("/api/v1/properties/{$this->property->id}/meters", ['name' => 'Water', 'kind' => 'water', 'split_method' => 'equal', 'units' => [['unit_id' => $this->unit->id]]])
+            ->assertCreated()->json('data.id');
+        $bill = $this->post("/api/v1/meters/{$meter}/bills", ['period' => '2026-11', 'amount' => '100000', 'due_date' => '2026-11-25'], $json)
+            ->assertCreated()->json('data');
+        $this->assertSame([$meter, 100_000], [$bill['meter_id'], $bill['amount']]);
+        $this->assertSame($this->lease->id, $bill['charges'][0]['lease_id']);
+        $this->assertIsInt($bill['charges'][0]['amount']);
+    }
+
     public function test_landlord_records_an_expense_with_a_receipt_photo(): void
     {
         $id = $this->post('/api/v1/expenses', [
