@@ -130,6 +130,56 @@ class LeaseRenewalTest extends TestCase
         $this->assertNull($this->lease->refresh()->renewal_reminder_days);
     }
 
+    public function test_a_lease_past_its_end_is_not_forgotten(): void
+    {
+        config(['telegram.token' => 'TEST']);
+        Http::fake(['*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
+        TelegramLink::query()->create(['landlord_id' => $this->landlord->id, 'linkable_type' => $this->landlord->getMorphClass(), 'linkable_id' => $this->landlord->id, 'chat_id' => 5, 'consented_at' => now()]);
+
+        $this->travelTo('2026-12-31 09:00'); // the last day is not past the end
+        $this->artisan('leases:renewal-reminders')->expectsOutput('Sent 1 renewal reminder(s).');
+        Http::assertNotSent(fn ($r) => str_contains((string) $r['text'], 'No new rent is charged'));
+
+        $this->travelTo('2027-03-10 09:00');
+        $this->artisan('leases:renewal-reminders')->expectsOutput('Sent 1 renewal reminder(s).');
+        Http::assertSent(fn ($r) => str_contains((string) $r['text'], 'Lease ended on 31 December 2026: Room 1 at Bole Compound. No new rent is charged'));
+        $this->artisan('leases:renewal-reminders')->expectsOutput('Sent 0 renewal reminder(s).');
+
+        $this->actingAsLandlord($this->landlord);
+        $this->getJson('/api/v1/leases?ending_within_days=60')->assertJsonCount(1, 'data')->assertJsonPath('data.0.days_until_end', -69);
+
+        // The higher rent starts next month; the months in between are owed at the old one.
+        $this->getJson("/api/v1/leases/{$this->lease->id}/renewal-check")
+            ->assertJsonPath('data.suggested_end_date', '2028-12-31')
+            ->assertJsonPath('data.rent_from', '2027-04-01');
+        $this->postJson("/api/v1/leases/{$this->lease->id}/renew", ['new_end_date' => '2027-02-01'])->assertJsonValidationErrors('new_end_date');
+        $this->postJson("/api/v1/leases/{$this->lease->id}/renew", ['new_end_date' => '2028-12-31', 'new_rent' => 1_100_000])->assertCreated();
+        $rent = fn () => Charge::query()->withoutGlobalScopes()->where('period', '>=', '2027-01')->orderBy('period')->pluck('amount_due', 'period')->all();
+        $this->assertSame(['2027-01' => 1_000_000, '2027-02' => 1_000_000, '2027-03' => 1_000_000], $rent());
+        $this->travelTo('2027-04-02');
+        app(RentSchedule::class)->sync($this->lease->refresh());
+        $this->assertSame(1_100_000, $rent()['2027-04']);
+    }
+
+    public function test_long_past_leases_renew_to_a_term_still_running(): void
+    {
+        $this->actingAsLandlord($this->landlord);
+        $this->travelTo('2033-06-10');
+
+        $this->getJson("/api/v1/leases/{$this->lease->id}/renewal-check")->assertJsonPath('data.suggested_end_date', '2034-12-31');
+        $this->postJson("/api/v1/leases/{$this->lease->id}/renew", ['new_end_date' => '2034-12-31', 'notify_tenant' => false])->assertCreated();
+    }
+
+    public function test_a_tenant_can_leave_after_the_end_of_the_lease(): void
+    {
+        $this->actingAsLandlord($this->landlord);
+        $this->travelTo('2027-01-06');
+
+        $this->postJson("/api/v1/leases/{$this->lease->id}/end", ['ended_on' => '2027-01-07'])->assertJsonValidationErrors('ended_on');
+        $this->postJson("/api/v1/leases/{$this->lease->id}/end", ['ended_on' => '2027-01-05'])->assertOk()
+            ->assertJsonPath('data.terminated_on', '2027-01-05');
+    }
+
     public function test_caretakers_can_check_but_not_renew(): void
     {
         $caretaker = User::factory()->create(['role' => User::ROLE_CARETAKER]);

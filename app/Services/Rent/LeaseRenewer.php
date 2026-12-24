@@ -27,6 +27,26 @@ class LeaseRenewer
         private readonly SmsNotifier $sms,
     ) {}
 
+    /** The day after the lease ends. Once that has passed, next month: a new rent is never backdated. */
+    public static function rentFrom(Lease $lease): CarbonImmutable
+    {
+        $next = CarbonImmutable::parse($lease->end_date)->addDay();
+
+        return $next->lessThan(today()) ? CarbonImmutable::today()->startOfMonth()->addMonth() : $next;
+    }
+
+    /** The end of the next minimum term that is still to come. */
+    public static function suggestedEnd(Lease $lease): CarbonImmutable
+    {
+        $from = CarbonImmutable::parse($lease->end_date)->addDay();
+        $years = RentRules::MIN_LEASE_YEARS;
+        while ($from->addYears($years)->subDay()->lessThan(today())) {
+            $years += RentRules::MIN_LEASE_YEARS;
+        }
+
+        return $from->addYears($years)->subDay();
+    }
+
     public function renew(Lease $lease, CarbonImmutable $newEnd, ?int $newRent): LeaseRenewal
     {
         if ($lease->status !== Lease::STATUS_ACTIVE) {
@@ -36,7 +56,7 @@ class LeaseRenewer
             throw ValidationException::withMessages(['new_end_date' => __('renewals.too_early', ['days' => self::MAX_DAYS_BEFORE_END])]);
         }
 
-        $rentFrom = CarbonImmutable::parse($lease->end_date)->addDay();
+        $rentFrom = self::rentFrom($lease);
         $oldRent = $this->schedule->rentFor($lease, $rentFrom->format('Y-m'));
         $newRent ??= $oldRent;
 
@@ -79,6 +99,8 @@ class LeaseRenewer
 
             $lease->forceFill(['end_date' => $newEnd, 'renewal_reminder_days' => null])->save();
             $this->schedule->reprice($lease->refresh(), $rentFrom->format('Y-m'));
+            // A lease renewed after its end has months that were not charged.
+            $this->schedule->sync($lease);
 
             return $renewal;
         });
