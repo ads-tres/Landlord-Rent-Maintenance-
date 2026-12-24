@@ -57,7 +57,7 @@ return [
         'language' => 'Language',
         'create' => 'Create landlord',
         'import_title' => 'Import their notebook',
-        'import_help' => 'One row per unit. Leave the tenant columns empty for a vacant unit. Dates are Gregorian (2026-11-15) or Ethiopian with "EC" (2019-03-06 EC). paid_through (YYYY-MM) records rent already paid as one opening payment. Nothing is saved until you confirm the preview.',
+        'import_help' => 'One row per unit. Leave the tenant columns empty for a vacant unit. Dates are Gregorian (2026-11-15) or Ethiopian with "EC" (2019-03-06 EC). paid_through (YYYY-MM) is the last month already paid: no rent is charged up to it. Nothing is saved until you confirm the preview.',
         'template' => 'Download the template',
         'upload' => 'Check file',
         'activity' => 'Days in the app each week',

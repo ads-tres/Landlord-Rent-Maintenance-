@@ -31,6 +31,8 @@ class StoreLeaseRequest extends FormRequest
             'due_calendar' => ['sometimes', Rule::in(['gregorian'])],
             'condition_notes' => ['required', 'string', 'max:5000'],
             'registered_at' => ['nullable', 'date_format:Y-m-d'],
+            // Last month (YYYY-MM) already paid when a lease that began earlier is added. No charges are made up to it.
+            'paid_through' => ['nullable', 'date_format:Y-m', 'before_or_equal:'.now()->format('Y-m')],
         ];
     }
 
