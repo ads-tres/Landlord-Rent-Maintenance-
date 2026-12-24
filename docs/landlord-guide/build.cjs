@@ -15,23 +15,23 @@ const tip = (t) => `<p class="tip">${t}</p>`;
 
 const pages = [
   ['ይግቡ', steps('ስልክ ቁጥርዎን ያስገቡ።', '<q>ኮድ ላክ</q> ይንኩ። ባለ 6 አሃዝ ኮድ በSMS ይደርስዎታል፤ ያስገቡት።'),
-    shot('login', [50, 385], [[1, 345, 254], [2, 345, 324]], 74),
+    shot('login', [60, 450], [[1, 345, 338], [2, 345, 408]], 74),
     tip('ኮዱን ለማንም አይንገሩ። እኛም በፍጹም አንጠይቅዎትም።')],
   ['ንብረትና ቤቶችን ይመዝግቡ', steps('ከታች <q>ንብረቶች</q>፣ ከዚያ <q>ንብረት ጨምር</q> ይንኩ። የግቢውን ስምና አድራሻ ያስገቡ።', 'ንብረቱን ከፍተው <q>ቤት ጨምር</q> ይንኩ። የሚያከራዩትን እያንዳንዱን ክፍል ወይም ቤት ለየብቻ ይመዝግቡ።'),
-    `<div class="col">${shot('propnew', [405, 765], [[1, 345, 465]], 66)}${shot('unitnew', [465, 765], [[2, 345, 523]], 66)}</div>`],
+    `<div class="col">${shot('propnew', [405, 765], [[1, 345, 536]], 66)}${shot('unitnew', [465, 765], [[2, 345, 596]], 66)}</div>`],
   ['ተከራይ ይጨምሩ', steps('ከታች <q>ተከራዮች</q>፣ ከዚያ <q>ተከራይ ጨምር</q> ይንኩ። ስምና ስልክ ቁጥር ያስገቡ።', 'የግላዊነት ማሳሰቢያውን ለተከራዩ ያንብቡላቸው፤ ከዚያ ሳጥኑን ይንኩ።', '<q>አስቀምጥ</q> ይንኩ።'),
-    shot('tenantnew', [0, 665], [[1, 345, 95], [2, 345, 543], [3, 345, 630]], 66)],
+    shot('tenantnew', [0, 645], [[1, 345, 96], [2, 345, 517], [3, 345, 604]], 66)],
   ['ውል ይፍጠሩ', steps('ንብረቱን ከፍተው <q>ባዶ</q> የሚለውን ቤት ይንኩ፤ <q>ውል ፍጠር</q> ይምረጡ። ከዚያ ተከራዩን ይምረጡ።', 'ቀኖቹን፣ ወርሃዊ ኪራዩን፣ ማስያዣውንና ኪራይ የሚከፈልበትን ቀን ያስገቡ።', 'የቤቱን ሁኔታ ይጻፉ፤ ከዚያ <q>ውል ፍጠር</q> ይንኩ።'),
-    shot('leaseform', [50, 640], [[1, 300, 96], [2, 172, 297], [3, 345, 612]], 62),
+    shot('leaseform', [50, 640], [[1, 300, 96], [2, 172, 297], [3, 345, 610]], 62),
     tip('ኪራይ በየወሩ በራሱ ይመዘገባል። ከውሉ ገጽ <q>የውል PDF</q> አትመው መፈራረም ይችላሉ።')],
   ['ክፍያ ይመዝግቡ', steps('ከታች <q>ኪራይ</q>፣ ከዚያ የከፈሉትን ተከራይ ይንኩ። የቴሌብር ወይም የባንክ SMS ካለዎት <q>የክፍያ SMS ይለጥፉ</q> ይንኩ፤ ቅጹ በራሱ ይሞላል።', 'ካልሆነ መጠኑንና የክፍያ ዘዴውን ይምረጡ።', 'ሁሉንም አረጋግጠው <q>ክፍያ መዝግብ</q> ይንኩ። ተከራዩ ደረሰኝ ይደርሳቸዋል።'),
-    shot('paynew', [122, 710], [[1, 345, 150], [2, 372, 367], [3, 345, 680]], 57),
+    shot('paynew', [122, 710], [[1, 345, 156], [2, 372, 369], [3, 345, 683]], 57),
     tip('ኢንተርኔት ባይኖርም ይመዝግቡ። ግንኙነት ሲመለስ በራሱ ይላካል።')],
   ['ማን አልከፈለም?', steps('ከታች <q>ኪራይ</q> ይንኩ። ቀይ <q>የዘገየ</q> የሚለው ቀኑ ያለፈበት ኪራይ ነው።', 'ለማስታወስ ከ<q>መነሻ</q> ገጽ <q>የዘገዩ ተከራዮች</q> ይንኩና ተከራዩን ይምረጡ። መጀመሪያ <q>ወዳጃዊ ማስታወሻ</q> ይላኩ።', 'አሁንም ካልከፈሉ <q>ጠንካራ ማሳሰቢያ</q> ይላኩ።'),
-    `<div class="row">${shot('rent', [90, 590], [[1, 262, 281]], 46)}${shot('arrear', [50, 550], [[2, 345, 224], [3, 345, 273]], 46)}</div>`,
+    `<div class="row">${shot('rent', [100, 600], [[1, 262, 352]], 46)}${shot('arrear', [50, 550], [[2, 345, 224], [3, 345, 273]], 46)}</div>`,
     tip('መተግበሪያው ከክፍያ ቀኑ 3 ቀን በፊትና በዕለቱ ለተከራዮች በራሱ ያስታውሳል።')],
   ['ጥገና ይከታተሉ', steps('ከታች <q>ጥገና</q> ይንኩ። ተከራዮች ያሳወቁትና እርስዎ የመዘገቡት እዚህ ይታያል።', 'ጥገናውን ከፍተው ማስታወሻ ወይም ፎቶ ይጨምሩ። ሲያልቅ <q>ተጠናቋል በል</q> ይንኩ።'),
-    `<div class="row">${shot('repairs', [0, 440], [[1, 262, 128]], 46)}${shot('repair', [0, 440], [[2, 345, 378]], 46)}</div>`],
+    `<div class="row">${shot('repairs', [0, 440], [[1, 285, 133]], 46)}${shot('repair', [0, 440], [[2, 345, 375]], 46)}</div>`],
   ['ተከራዩ የሚያየው', steps('ተከራዩ መተግበሪያ አያስፈልጋቸውም። ከውሉ ገጽ <q>የተከራይ ገጽ</q> ሊንኩን ይላኩላቸው።', 'በዚያ ገጽ ቀሪ ሂሳባቸውን፣ ደረሰኞቻቸውን ያያሉ፤ ጥገናም ያሳውቃሉ።'),
     shot('portal', [0, 760], [], 56),
     tip('ሊንኩ የግል ነው። ለተከራዩ ብቻ ይላኩ።')],
@@ -48,7 +48,7 @@ li:before{content:counter(n);position:absolute;left:0;top:.6mm}li:before,.mark{w
 .row{display:flex;gap:2mm}.col{display:flex;flex-direction:column;gap:3mm}
 .tip{background:#e7f3ed;border-radius:3mm;padding:2.5mm 3.5mm;margin:auto 0 0;font-size:11.5pt}
 .no{position:absolute;bottom:4mm;right:7mm;font-size:9pt;color:#5b6661}
-.cover{background:#0f6e4f;color:#fff}.cover p{font-size:14pt;margin:3mm 0 6mm}.cover .shot{outline:none}
+.cover{background:linear-gradient(135deg,#0f6e4f,#0a3b2c 70%);color:#fff}.cover:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5mm;border-top:.3mm solid #d9a94a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M4 1.5 7.5 5 4 8.5.5 5zM10 4l1 1-1 1-1-1z' fill='none' stroke='%23d9a94a' stroke-width='.8'/%3E%3C/svg%3E") 0 0/6mm 5mm}.cover p{font-size:14pt;margin:3mm 0 6mm}.cover .shot{outline:none}
 .list li{padding-left:7mm}.list li:before{content:"✓";background:none;color:#0f6e4f;font-size:13pt;left:0;width:5mm}.help{font-size:13pt}
 </style><body><section class="cover"><h1>ኪራይ</h1><p>የአከራዮች መመሪያ<br>ኪራይ፣ ደረሰኝና ጥገና በአንድ ቦታ</p>${shot('home', [0, 844], [], 62)}</section>
 ${pages.map(([t, ...b], i) => `<section><h2>${i + 1}. ${t}</h2>${b.join('')}<span class="no">${i + 2}</span></section>`).join('')}
