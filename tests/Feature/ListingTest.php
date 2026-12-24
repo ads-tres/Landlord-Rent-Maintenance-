@@ -234,6 +234,12 @@ class ListingTest extends TestCase
 
         $this->assertSame('suspended', Listing::query()->value('status'));
         $this->get($url)->assertStatus(410);
+
+        // Neither directly nor by closing it first can it go back up.
+        $id = Listing::query()->value('id');
+        $this->patchJson("/api/v1/listings/{$id}", ['status' => 'live'])->assertUnprocessable();
+        $this->patchJson("/api/v1/listings/{$id}", ['status' => 'closed'])->assertOk()->assertJsonPath('data.can_publish', false);
+        $this->patchJson("/api/v1/listings/{$id}", ['status' => 'live'])->assertUnprocessable();
     }
 
     public function test_daily_job_expires_purges_and_reminds_about_long_vacancies(): void
@@ -253,8 +259,46 @@ class ListingTest extends TestCase
 
         $this->travel(31)->days();
         $this->artisan('listings:daily')->expectsOutput('Expired 1 listing(s), deleted 1 application(s), 0 vacancy reminder(s).');
+        Http::assertSent(fn ($r) => str_contains((string) $r['text'], 'The advert for Room 3 at Bole Compound has expired'));
         $this->travel(30)->days(); // now 5 months
         $this->artisan('listings:daily')->expectsOutput('Expired 0 listing(s), deleted 0 application(s), 1 vacancy reminder(s).');
+    }
+
+    public function test_applicants_of_an_expired_advert_are_deleted_30_days_later(): void
+    {
+        $this->applyAs($this->publish($this->createListing()), '0922000001', 'Mulu');
+
+        $this->travel(31)->days();
+        $this->artisan('listings:daily');
+        $this->assertDatabaseCount('applications', 1);
+        $this->travel(31)->days();
+        $this->artisan('listings:daily');
+        $this->assertDatabaseCount('applications', 0);
+    }
+
+    public function test_an_expired_advert_can_be_published_again_with_its_applicants(): void
+    {
+        $id = $this->createListing();
+        $app = $this->applyAs($this->publish($id), '0922000001', 'Mulu');
+        $this->getJson("/api/v1/listings/{$id}")->assertJsonPath('data.can_publish', false);
+
+        $this->travel(31)->days();
+        $this->artisan('listings:daily');
+        $this->getJson("/api/v1/listings/{$id}")->assertJsonPath('data.status', 'closed')->assertJsonPath('data.can_publish', true);
+
+        $this->patchJson("/api/v1/listings/{$id}", ['status' => 'live'])->assertOk()->assertJsonPath('data.status', 'live');
+        $this->assertNull($app->refresh()->delete_after);
+    }
+
+    public function test_an_old_advert_is_not_published_beside_a_new_one(): void
+    {
+        $old = $this->createListing();
+        $this->publish($old);
+        $this->patchJson("/api/v1/listings/{$old}", ['status' => 'closed'])->assertOk();
+        $this->createListing();
+
+        $this->getJson("/api/v1/listings/{$old}")->assertJsonPath('data.can_publish', false);
+        $this->patchJson("/api/v1/listings/{$old}", ['status' => 'live'])->assertUnprocessable();
     }
 
     public function test_ending_a_lease_starts_the_vacancy_clock(): void

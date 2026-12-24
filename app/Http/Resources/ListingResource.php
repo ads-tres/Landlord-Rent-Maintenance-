@@ -34,6 +34,7 @@ class ListingResource extends JsonResource
             'expires_at' => $this->expires_at,
             'report_count' => $this->report_count,
             'applications_count' => $this->whenCounted('applications'),
+            'can_publish' => $this->when($detail, fn () => $service->canPublish($this->resource)),
             'rent_check' => $this->when($detail, fn () => $service->rentCheck($this->resource)),
             'share_text' => $this->when($detail, fn () => $service->shareText($this->resource)),
             'photos' => $this->when($detail, fn () => $this->attachments->map(fn ($a) => [

@@ -7,6 +7,7 @@ use App\Models\Listing;
 use App\Models\SmsMessage;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\Listings\ListingService;
 use App\Services\Sms\SmsNotifier;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -21,12 +22,27 @@ use Illuminate\Console\Command;
 #[Description('Expire listings, purge old applications and send vacancy reminders')]
 class ListingMaintenance extends Command
 {
-    public function handle(SmsNotifier $notifier): int
+    public function handle(SmsNotifier $notifier, ListingService $listings): int
     {
-        $expired = Listing::query()->withoutGlobalScopes()
-            ->where('status', Listing::STATUS_LIVE)
+        $expired = 0;
+        Listing::query()->withoutGlobalScopes()
+            ->with(['unit' => fn ($q) => $q->withoutGlobalScopes()->with(['property' => fn ($p) => $p->withoutGlobalScopes()])])
+            ->whereIn('status', [Listing::STATUS_LIVE, Listing::STATUS_SUSPENDED])
             ->where('expires_at', '<', now())
-            ->update(['status' => Listing::STATUS_CLOSED, 'closed_at' => now()]);
+            ->get()
+            ->each(function (Listing $listing) use ($notifier, $listings, &$expired) {
+                $wasLive = $listing->status === Listing::STATUS_LIVE;
+                $listings->close($listing); // also sets when the applicants' details are deleted
+                $expired++;
+                $landlord = User::query()->find($listing->landlord_id);
+                if ($landlord && $wasLive && $listing->unit?->status === Unit::STATUS_VACANT) {
+                    $notifier->toLandlord($landlord, SmsMessage::KIND_LISTING, __('listings.expired_alert', [
+                        'unit' => $listing->unit->label,
+                        'property' => $listing->unit->property?->name,
+                        'app' => config('app.name'),
+                    ], $landlord->locale ?: 'am'), $listing);
+                }
+            });
 
         $purged = Application::query()->withoutGlobalScopes()
             ->where('status', '!=', 'approved')

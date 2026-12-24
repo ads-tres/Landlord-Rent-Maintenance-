@@ -1,6 +1,6 @@
 <?php
 
 return [
-    'reminder' => 'የጥገና ጊዜ ደርሷል፦ :name በ:property፣ :date። ሲጠናቀቅ በ:app ይመዝግቡ።',
+    'reminder' => 'የጥገና ጊዜ ደርሷል፦ :name (:property)፣ :date። ሲጠናቀቅ በ:app ይመዝግቡ።',
     'now' => 'አሁን',
 ];
