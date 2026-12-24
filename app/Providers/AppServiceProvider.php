@@ -40,6 +40,31 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Phones on mobile data share internet addresses, so limits follow the link or the phone
+        // number, with a wide limit per address against floods. A plain throttle:60,1 counts all
+        // pages together per address: tenants reading their pages would block each other.
+        RateLimiter::for('public-page', fn (Request $request) => [
+            Limit::perMinute(60)->by($request->path().'|'.$request->ip()),
+            Limit::perMinute(600)->by($request->ip()),
+        ]);
+        RateLimiter::for('tenant-report', fn (Request $request) => [
+            Limit::perHour(10)->by($request->path()),
+            Limit::perHour(100)->by($request->ip()),
+        ]);
+        RateLimiter::for('listing-apply', fn (Request $request) => [
+            Limit::perHour(5)->by($this->phoneKey($request)),
+            Limit::perHour(30)->by($request->ip()),
+        ]);
+        RateLimiter::for('phone-code', fn (Request $request) => [
+            Limit::perMinutes(10, 10)->by($this->phoneKey($request)),
+            Limit::perMinutes(10, 100)->by($request->ip()),
+        ]);
+        RateLimiter::for('listing-report', fn (Request $request) => Limit::perHour(3)->by($request->path().'|'.$request->ip()));
+        RateLimiter::for('pay-start', fn (Request $request) => [
+            Limit::perMinutes(10, 10)->by($request->path()),
+            Limit::perMinutes(10, 100)->by($request->ip()),
+        ]);
+
         RateLimiter::for('waitlist', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
 
         // Date limits in error messages read like every other date in the app, not 2027-01-31.
@@ -55,5 +80,13 @@ class AppServiceProvider extends ServiceProvider
                 return str_replace(':date', $date, $message);
             });
         }
+    }
+
+    /** The same number typed as 09…, +2519… or 9… counts as one. */
+    private function phoneKey(Request $request): string
+    {
+        $digits = preg_replace('/\D/', '', is_string($phone = $request->input('phone')) ? $phone : '');
+
+        return $digits === '' ? 'ip:'.$request->ip() : 'phone:'.substr($digits, -9);
     }
 }

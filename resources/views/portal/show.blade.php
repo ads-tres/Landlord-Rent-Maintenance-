@@ -94,7 +94,7 @@
                     <textarea id="description" name="description" required maxlength="1000">{{ old('description') }}</textarea>
                     @error('description') <div class="error">{{ $message }}</div> @enderror
                     <label for="photo">{{ __('repairs.page.photo', [], $l) }}</label>
-                    <input id="photo" name="photo" type="file" accept="image/*" capture="environment">
+                    <input id="photo" name="photo" type="file" accept="image/*">
                     @error('photo') <div class="error">{{ $message }}</div> @enderror
                     <button class="btn" type="submit">{{ __('repairs.page.submit', [], $l) }}</button>
                 </form>

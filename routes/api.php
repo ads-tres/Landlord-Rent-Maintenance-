@@ -47,10 +47,10 @@ use App\Http\Middleware\RecordLandlordActivity;
 use Illuminate\Support\Facades\Route;
 
 // Telegram bot updates (checked with the webhook secret header).
-Route::post('telegram/webhook', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
+Route::post('telegram/webhook', TelegramWebhookController::class)->middleware('throttle:120,1,telegram')->name('telegram.webhook');
 
 // Chapa payment webhooks (signature checked, then verified with Chapa).
-Route::post('chapa/webhook', ChapaWebhookController::class)->middleware('throttle:120,1')->name('chapa.webhook');
+Route::post('chapa/webhook', ChapaWebhookController::class)->middleware('throttle:120,1,chapa')->name('chapa.webhook');
 
 Route::prefix('v1')->group(function () {
     Route::get('attachments/{attachment}/signed', SignedAttachmentController::class)
@@ -58,13 +58,13 @@ Route::prefix('v1')->group(function () {
         ->name('attachments.signed');
 
     Route::post('auth/otp', [AuthController::class, 'sendOtp'])->middleware('throttle:otp');
-    Route::post('auth/verify', [AuthController::class, 'verify'])->middleware('throttle:10,1');
+    Route::post('auth/verify', [AuthController::class, 'verify'])->middleware('throttle:phone-code');
 
     Route::middleware(['auth:sanctum', CaretakerLimits::class, CoOwnerLimits::class, RecordLandlordActivity::class])->group(function () {
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::patch('auth/me', [AuthController::class, 'updateMe']);
         Route::post('auth/logout', [AuthController::class, 'logout']);
-        Route::get('account/export', [AccountController::class, 'export'])->middleware('throttle:5,60');
+        Route::get('account/export', [AccountController::class, 'export'])->middleware('throttle:5,60,export');
         Route::post('account/deletion', [AccountController::class, 'requestDeletion']);
         Route::delete('account/deletion', [AccountController::class, 'cancelDeletion']);
         Route::get('onboarding', [OnboardingController::class, 'show']);
@@ -78,7 +78,7 @@ Route::prefix('v1')->group(function () {
         Route::get('units/{unit}/history', [UnitHistoryController::class, 'show']);
         Route::get('vacancy', [UnitHistoryController::class, 'vacancy']);
         Route::get('rent/reminders', [RentReminderController::class, 'preview']);
-        Route::post('rent/reminders', [RentReminderController::class, 'send'])->middleware('throttle:10,60');
+        Route::post('rent/reminders', [RentReminderController::class, 'send'])->middleware('throttle:10,60,reminders');
         Route::apiResource('tenants', TenantController::class);
         Route::get('tenants/{tenant}/messages', TenantMessagesController::class);
         Route::get('tenants/{tenant}/record', [TenantRecordController::class, 'show']);
@@ -154,7 +154,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('properties/{property}/announcements', [AnnouncementController::class, 'index']);
         Route::post('properties/{property}/announcements/preview', [AnnouncementController::class, 'preview']);
-        Route::post('properties/{property}/announcements', [AnnouncementController::class, 'store'])->middleware('throttle:10,60');
+        Route::post('properties/{property}/announcements', [AnnouncementController::class, 'store'])->middleware('throttle:10,60,announcements');
 
         Route::get('assets', [AssetController::class, 'all']);
         Route::get('properties/{property}/assets', [AssetController::class, 'index']);
@@ -169,7 +169,7 @@ Route::prefix('v1')->group(function () {
         Route::post('leases/{lease}/pay-link/send', [OnlineRentController::class, 'sendPayLink']);
 
         Route::get('team', [TeamController::class, 'index']);
-        Route::post('team', [TeamController::class, 'store'])->middleware('throttle:10,60');
+        Route::post('team', [TeamController::class, 'store'])->middleware('throttle:10,60,team');
         Route::delete('team/{member}', [TeamController::class, 'destroy']);
 
         Route::post('telegram/link', [TelegramLinkController::class, 'store']);

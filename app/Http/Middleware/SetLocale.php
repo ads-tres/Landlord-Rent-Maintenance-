@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Picks Amharic or English: ?lang= (remembered in the session for web pages),
- * then a supported language in Accept-Language (the app sends its current one),
+ * then a supported language in Accept-Language (the app sends its current one; public pages
+ * skip this, because many phones here are set to English while their owners read Amharic),
  * then the signed-in user's saved preference, then the default.
  */
 class SetLocale
@@ -26,12 +27,19 @@ class SetLocale
 
         $locale = in_array($locale, self::SUPPORTED, true) ? $locale : null;
         $locale ??= $request->hasSession() ? $request->session()->get('locale') : null;
-        $locale ??= $this->fromAcceptLanguage($request);
+        if (! $this->isPublicPage($request)) {
+            $locale ??= $this->fromAcceptLanguage($request);
+        }
         $locale ??= $request->user()?->locale;
 
         App::setLocale(in_array($locale, self::SUPPORTED, true) ? $locale : config('app.locale'));
 
         return $next($request);
+    }
+
+    private function isPublicPage(Request $request): bool
+    {
+        return ! $request->is('api/*', 'admin', 'admin/*');
     }
 
     private function fromAcceptLanguage(Request $request): ?string

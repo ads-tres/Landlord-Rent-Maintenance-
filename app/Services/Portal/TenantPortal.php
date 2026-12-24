@@ -69,7 +69,8 @@ class TenantPortal
 
         $announcements = Announcement::query()->withoutGlobalScopes()
             ->where('property_id', $lease->unit->property_id)
-            ->where('created_at', '>=', now()->subDays(90))
+            ->where('created_at', '>=', max(now()->subDays(90), $lease->start_date))
+            ->when($lease->terminated_on, fn ($q, $left) => $q->where('created_at', '<=', $left->copy()->endOfDay()))
             ->latest()
             ->limit(5)
             ->get();
