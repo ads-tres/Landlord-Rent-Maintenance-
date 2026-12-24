@@ -227,4 +227,15 @@ class CompoundFeaturesTest extends TestCase
         $this->postJson("/api/v1/assets/{$asset->id}/services", ['serviced_on' => '2026-11-15'])->assertNotFound();
         $this->getJson('/api/v1/assets')->assertJsonCount(0, 'data');
     }
+
+    public function test_the_same_bill_sent_twice_charges_tenants_once(): void
+    {
+        $meter = $this->meter('equal');
+        $this->bill($meter)->assertCreated();
+        $this->bill($meter)->assertUnprocessable()->assertJsonValidationErrors('bill');
+        $this->assertSame(3, Charge::query()->where('type', 'utility')->count());
+
+        // A second, different bill in the same month is fine.
+        $this->bill($meter, ['amount' => 60_000])->assertCreated();
+    }
 }

@@ -8,5 +8,6 @@ return [
     'reading_backwards' => 'A current reading is lower than the previous one.',
     'shares_must_total' => 'Shares must add up to 100% (now :total%).',
     'meter_has_bills' => 'This meter has bills. Remove them first.',
+    'duplicate_bill' => 'This bill is already recorded.',
     'bill_has_payments' => 'Tenants have already paid towards this bill, so it cannot be removed.',
 ];

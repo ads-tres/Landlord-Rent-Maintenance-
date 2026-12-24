@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Charge;
+use App\Models\Lease;
 use App\Models\SmsMessage;
 use App\Services\Payments\ReceiptData;
 use App\Services\Portal\PortalLink;
@@ -35,6 +36,8 @@ class SendRentReminders extends Command
                 ->whereIn('status', [Charge::STATUS_DUE, Charge::STATUS_PARTIAL])
                 ->whereDate('due_date', $date)
                 ->whereHas('landlord', fn ($q) => $q->where('sms_reminders', true))
+                // A tenant who has left gets the move-out statement, not rent reminders.
+                ->whereHas('lease', fn ($q) => $q->withoutGlobalScopes()->where('status', Lease::STATUS_ACTIVE))
                 ->with(['landlord', 'lease' => fn ($q) => $q->withoutGlobalScopes()->with(['tenant' => fn ($t) => $t->withoutGlobalScopes(), 'unit' => fn ($u) => $u->withoutGlobalScopes()])])
                 ->withSum('allocations as paid', 'amount')
                 ->chunkById(200, function ($charges) use ($kind, $sms, &$sent) {
