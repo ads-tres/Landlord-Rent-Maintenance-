@@ -30,7 +30,7 @@ class OnboardingController extends Controller
             ['key' => 'tenant', 'done' => Tenant::query()->exists(), 'optional' => false],
             ['key' => 'lease', 'done' => $firstLease !== null || Lease::query()->exists(), 'optional' => false],
             ['key' => 'payment', 'done' => Payment::query()->exists(), 'optional' => false],
-            ['key' => 'tenant_page', 'done' => SmsMessage::query()->whereIn('kind', [SmsMessage::KIND_PORTAL, SmsMessage::KIND_REPAIR_LINK])->exists(), 'optional' => false],
+            ['key' => 'tenant_page', 'done' => SmsMessage::query()->where('landlord_id', $landlord->id)->whereIn('kind', [SmsMessage::KIND_PORTAL, SmsMessage::KIND_REPAIR_LINK])->exists(), 'optional' => false],
             ['key' => 'telegram', 'done' => $landlord->telegramLink()->exists(), 'optional' => true],
             ['key' => 'caretaker', 'done' => $landlord->team()->exists(), 'optional' => true],
         ];
