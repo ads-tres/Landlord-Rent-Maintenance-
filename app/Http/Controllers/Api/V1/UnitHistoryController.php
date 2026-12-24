@@ -13,6 +13,7 @@ use App\Support\DateDisplay;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 
 class UnitHistoryController extends Controller
@@ -73,6 +74,12 @@ class UnitHistoryController extends Controller
         $sorted = $events->sort(fn ($a, $b) => [$b['date'], $order[$a['type']]] <=> [$a['date'], $order[$b['type']]])->values();
 
         $ended = $unit->leases->where('status', Lease::STATUS_ENDED);
+
+        // What an empty home cost is the landlord's business, as on Home and in the vacancy report.
+        if ($request->user()->isCaretaker()) {
+            $thisYear = ['lost' => 0, 'priced' => false] + $thisYear;
+            $sorted = $sorted->map(fn (array $e) => $e['type'] === 'vacant' ? Arr::except($e, 'lost') : $e);
+        }
 
         return response()->json(['data' => [
             'unit' => [

@@ -138,6 +138,37 @@ class CaretakerTest extends TestCase
         $this->assertSame('Bekele T.', $caretaker->refresh()->name);
     }
 
+    public function test_a_caretaker_cannot_redirect_a_tenants_messages(): void
+    {
+        $this->invite();
+        $this->actingAsLandlord(User::query()->where('phone', '+251922000002')->sole());
+        $tenant = $this->lease->tenant;
+        $phone = $tenant->phone;
+
+        $this->patchJson("/api/v1/tenants/{$tenant->id}", ['phone' => '0922000002', 'full_name' => 'X', 'address' => 'Bole', 'reminders_opt_out' => true])->assertOk();
+
+        $tenant->refresh();
+        $this->assertSame([$phone, 'Almaz Tesfaye', 'Bole', true], [$tenant->phone, $tenant->full_name, $tenant->address, (bool) $tenant->reminders_opt_out]);
+    }
+
+    public function test_a_caretaker_does_not_see_rent_lost_while_a_home_was_empty(): void
+    {
+        $this->invite();
+        $unit = Unit::factory()->for($this->property)->create(['landlord_id' => $this->landlord->id, 'status' => 'vacant', 'created_at' => '2026-10-01']);
+        Lease::factory()->create([
+            'landlord_id' => $this->landlord->id, 'unit_id' => $unit->id, 'status' => 'ended',
+            'start_date' => '2026-01-01', 'end_date' => '2026-10-10', 'monthly_rent' => 1_000_000,
+        ]);
+
+        $vacant = fn () => collect($this->getJson("/api/v1/units/{$unit->id}/history")->assertOk()->json('data.events'))->firstWhere('type', 'vacant');
+        $this->assertGreaterThan(0, $vacant()['lost']);
+        $this->assertGreaterThan(0, $this->getJson("/api/v1/units/{$unit->id}/history")->json('data.year.lost'));
+
+        $this->actingAsLandlord(User::query()->where('phone', '+251922000002')->sole());
+        $this->assertArrayNotHasKey('lost', $vacant());
+        $this->getJson("/api/v1/units/{$unit->id}/history")->assertJsonPath('data.year.lost', 0)->assertJsonPath('data.year.priced', false);
+    }
+
     public function test_every_landlord_only_entry_matches_a_route(): void
     {
         $actions = collect(Route::getRoutes()->getRoutes())->map->getActionName();

@@ -61,8 +61,11 @@ class TenantController extends Controller
     {
         Gate::authorize('update', $tenant);
         $fields = ['full_name', 'phone', 'address', 'reminders_opt_out'];
-        // A caretaker can't see the saved ID number, so they can't replace it either.
-        if (! $request->user()->isCaretaker()) {
+        // A caretaker can't see the saved ID number, so they can't replace it either. Nor the phone:
+        // receipts go there, so changing it would hide payments from the tenant.
+        if ($request->user()->isCaretaker()) {
+            $fields = ['address', 'reminders_opt_out'];
+        } else {
             $fields[] = 'id_number';
         }
         $tenant->update(Arr::only($request->validated(), $fields));
