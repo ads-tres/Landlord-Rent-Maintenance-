@@ -53,12 +53,25 @@ class AnnualReportTest extends TestCase
         $this->assertSame('Bole Compound', $r['by_property'][0]['property']);
     }
 
+    public function test_months_that_have_not_started_do_not_count(): void
+    {
+        $r = $this->getJson('/api/v1/reports/annual?year=2027&calendar=gregorian')->assertOk()->json('data');
+
+        $this->assertSame(['2027-01', '2027-02'], array_column($r['months'], 'key'));
+        $this->assertSame(50, $r['average_occupancy']);
+
+        $next = $this->getJson('/api/v1/reports/annual?year=2028&calendar=gregorian')->assertOk()->json('data');
+        $this->assertSame([[], 0], [$next['months'], $next['average_occupancy']]);
+        $this->get('/api/v1/reports/annual?year=2028&calendar=gregorian&format=pdf')->assertOk();
+        $this->get('/api/v1/reports/annual?year=2028&calendar=gregorian&format=xlsx')->assertOk();
+    }
+
     public function test_ethiopian_fiscal_year_includes_pagume(): void
     {
         $r = $this->getJson('/api/v1/reports/annual?year=2019&calendar=ethiopian')->assertOk()->json('data');
 
         $this->assertSame('2026-07-08', $r['from']); // 1 Hamle 2018
-        $this->assertCount(13, $r['months']);
+        $this->assertCount(9, $r['months']); // up to Yekatit: it is 10 February 2027
         $this->assertSame(['2018-11', '2018-12', '2018-13', '2019-01'], array_slice(array_column($r['months'], 'key'), 0, 4));
         $this->assertStringStartsWith('Pagume', $r['months'][2]['label']);
         $this->assertSame('Fiscal year 2019', $r['label']);

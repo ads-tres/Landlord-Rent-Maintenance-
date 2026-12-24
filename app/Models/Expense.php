@@ -21,7 +21,8 @@ class Expense extends Model
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'spent_on' => 'date'];
+        // Forms with a photo send every value as text, and the app reads ids as numbers.
+        return ['property_id' => 'integer', 'unit_id' => 'integer', 'amount' => 'integer', 'spent_on' => 'date'];
     }
 
     public function property(): BelongsTo

@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * A year at a glance, month by month: rent received, refunds, expenses, net and how many
- * units were let. Ethiopian calendar: the fiscal year (Hamle to Sene, Pagume as its own short
+ * units were let. Months that haven't started are left out, so they don't skew the average. Ethiopian calendar: the fiscal year (Hamle to Sene, Pagume as its own short
  * month); Gregorian: January to December. Amounts in santim.
  */
 class AnnualReport
@@ -38,7 +38,8 @@ class AnnualReport
     public function build(int $year, string $calendar, string $locale): array
     {
         [$from, $to] = self::range($year, $calendar);
-        $months = $this->months($from, $to, $calendar, $locale);
+        $today = CarbonImmutable::today()->toDateString();
+        $months = array_values(array_filter($this->months($from, $to, $calendar, $locale), fn ($m) => $m['from'] <= $today));
 
         $payments = Payment::query()->with('lease.unit.property')->whereBetween('paid_at', [$from->toDateString(), $to->toDateString()])->get();
         $refunds = RentRefund::query()->with('lease.unit.property')->whereBetween('refunded_on', [$from->toDateString(), $to->toDateString()])->get();
