@@ -38,7 +38,7 @@
             @error('description') <div class="error">{{ $message }}</div> @enderror
 
             <label for="photo">{{ __('repairs.page.photo') }}</label>
-            <input id="photo" name="photo" type="file" accept="image/*" capture="environment">
+            <input id="photo" name="photo" type="file" accept="image/*">
             @error('photo') <div class="error">{{ $message }}</div> @enderror
 
             <button class="btn" type="submit">{{ __('repairs.page.submit') }}</button>

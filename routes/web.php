@@ -21,29 +21,29 @@ Route::post('/waitlist', [WaitlistController::class, 'store'])
 // Tenant receipt page linked from the SMS receipt.
 Route::get('/r/{token}', [ReceiptController::class, 'show'])
     ->where('token', '[a-z0-9]{10}')
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:public-page')
     ->name('receipts.show');
 
 // The tenant's own page: balance, payments, repairs, announcements.
 Route::get('/t/{token}', [TenantPortalController::class, 'show'])
     ->where('token', '[a-z0-9]{10}')
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:public-page')
     ->name('portal.show');
 
 // Tenant deposit statement linked from the move-out SMS.
 Route::get('/mo/{token}', [MoveOutStatementController::class, 'show'])
     ->where('token', '[a-z0-9]{10}')
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:public-page')
     ->name('move-outs.statement');
 
 // Tenant repair page linked from SMS: report a problem with a photo, see recent statuses.
 Route::get('/fix/{token}', [RepairPageController::class, 'show'])
     ->where('token', '[a-z0-9]{10}')
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:public-page')
     ->name('repairs.public.show');
 Route::post('/fix/{token}', [RepairPageController::class, 'store'])
     ->where('token', '[a-z0-9]{10}')
-    ->middleware('throttle:10,60')
+    ->middleware('throttle:tenant-report')
     ->name('repairs.public.store');
 
 // Pilot admin panel (SMS-code login, admin role only).
@@ -51,7 +51,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [AdminAuthController::class, 'show'])->name('login');
     Route::post('login', [AdminAuthController::class, 'sendCode'])->middleware('throttle:otp')->name('login.send');
     Route::get('login/code', [AdminAuthController::class, 'showCode'])->name('login.code');
-    Route::post('login/code', [AdminAuthController::class, 'verify'])->middleware('throttle:10,1')->name('login.verify');
+    Route::post('login/code', [AdminAuthController::class, 'verify'])->middleware('throttle:10,1,admin-code')->name('login.verify');
 
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout');
@@ -74,16 +74,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 // Public vacancy listings, shared by link (no public search).
 Route::prefix('l/{slug}')->where(['slug' => '[a-z0-9]{8}'])->name('listings.public.')->group(function () {
-    Route::get('/', [ListingPageController::class, 'show'])->middleware('throttle:120,1')->name('show');
-    Route::post('apply', [ListingPageController::class, 'apply'])->middleware('throttle:5,60')->name('apply');
+    Route::get('/', [ListingPageController::class, 'show'])->middleware('throttle:public-page')->name('show');
+    Route::post('apply', [ListingPageController::class, 'apply'])->middleware('throttle:listing-apply')->name('apply');
     Route::get('verify', [ListingPageController::class, 'showVerify'])->name('verify');
-    Route::post('verify', [ListingPageController::class, 'verify'])->middleware('throttle:10,10')->name('verify.submit');
-    Route::post('report', [ListingPageController::class, 'report'])->middleware('throttle:3,60')->name('report');
+    Route::post('verify', [ListingPageController::class, 'verify'])->middleware('throttle:phone-code')->name('verify.submit');
+    Route::post('report', [ListingPageController::class, 'report'])->middleware('throttle:listing-report')->name('report');
 });
 
 // Tenant online rent page (Chapa checkout). Works only when the landlord has online rent on.
 Route::prefix('pay/{token}')->where(['token' => '[a-z0-9]{10}'])->name('pay.')->group(function () {
-    Route::get('/', [PayPageController::class, 'show'])->middleware('throttle:60,1')->name('show');
-    Route::post('/', [PayPageController::class, 'start'])->middleware('throttle:10,10')->name('start');
-    Route::get('done', [PayPageController::class, 'done'])->middleware('throttle:30,1')->name('done');
+    Route::get('/', [PayPageController::class, 'show'])->middleware('throttle:public-page')->name('show');
+    Route::post('/', [PayPageController::class, 'start'])->middleware('throttle:pay-start')->name('start');
+    Route::get('done', [PayPageController::class, 'done'])->middleware('throttle:public-page')->name('done');
 });

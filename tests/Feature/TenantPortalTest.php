@@ -51,6 +51,47 @@ class TenantPortalTest extends TestCase
         return '/t/'.$this->lease->refresh()->portal_token;
     }
 
+    public function test_tenants_sharing_an_internet_address_do_not_block_each_other(): void
+    {
+        $other = Lease::factory()->create(['landlord_id' => $this->landlord->id, 'start_date' => '2026-09-01', 'end_date' => '2028-08-31']);
+        for ($i = 0; $i < 60; $i++) {
+            $this->get($this->url())->assertOk();
+        }
+        $this->get($this->url())->assertTooManyRequests()->assertSee('እባክዎ ትንሽ ይጠብቁ');
+
+        // Someone else behind the same address can still read their page, and both can report a repair.
+        $this->get('/t/'.$other->refresh()->portal_token)->assertOk();
+        foreach ([$this->lease, $other] as $lease) {
+            $this->post('/fix/'.$lease->refresh()->repair_token, ['category' => 'plumbing', 'description' => 'Leaking tap'])
+                ->assertRedirect()->assertSessionHas('sent');
+        }
+    }
+
+    public function test_pages_are_in_amharic_even_on_a_phone_set_to_english(): void
+    {
+        $this->get($this->url(), ['Accept-Language' => 'en-US,en'])->assertSee('ሰላም');
+        $this->get($this->url().'?lang=en', ['Accept-Language' => 'en-US,en'])->assertSee('Hello');
+        $this->get('/t/aaaaaaaaaa')->assertNotFound();
+    }
+
+    public function test_a_wrong_link_gets_a_readable_page(): void
+    {
+        $this->get('/t/aaaaaaaaaa')->assertNotFound()->assertSee('ገጹ አልተገኘም');
+        $this->get('/no-such-page')->assertNotFound()->assertSee('ገጹ አልተገኘም');
+    }
+
+    public function test_only_announcements_from_the_tenants_own_stay_are_shown(): void
+    {
+        foreach (['2026-08-20' => 'Before moving in', '2026-10-05' => 'During the stay', '2026-11-12' => 'After moving out'] as $at => $body) {
+            $a = new Announcement(['property_id' => $this->property->id, 'body' => $body]);
+            $a->forceFill(['landlord_id' => $this->landlord->id, 'property_id' => $this->property->id, 'created_at' => $at.' 10:00:00'])->save();
+        }
+        $this->lease->update(['status' => Lease::STATUS_ENDED, 'terminated_on' => '2026-11-10']);
+
+        $this->get($this->url())->assertOk()
+            ->assertSee('During the stay')->assertDontSee('Before moving in')->assertDontSee('After moving out');
+    }
+
     public function test_tenant_page_shows_balance_payments_repairs_and_announcements(): void
     {
         (new MaintenanceRequest)->forceFill([

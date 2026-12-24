@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SetLocale::class]);
+        // Pages opened from an SMS or shared link have no login: the link itself is the key. Tenants
+        // leave them open for hours, and an expired form would lose what they wrote.
+        $middleware->preventRequestForgery(except: ['fix/*', 'l/*', 'pay/*']);
         $middleware->api(append: [SetLocale::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
