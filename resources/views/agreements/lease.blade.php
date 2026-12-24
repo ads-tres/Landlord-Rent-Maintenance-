@@ -5,12 +5,9 @@
 <html lang="{{ $main['locale'] }}">
 <head>
     <meta charset="utf-8">
+    @include('pdf.style', ['margin' => [50, 44]])
     <style>
-        @font-face { font-family: "Noto Sans Ethiopic"; font-weight: 400; src: url("{{ resource_path('fonts/NotoSansEthiopic-400.ttf') }}") format("truetype"); }
-        @font-face { font-family: "Noto Sans Ethiopic"; font-weight: 700; src: url("{{ resource_path('fonts/NotoSansEthiopic-700.ttf') }}") format("truetype"); }
-        @page { margin: 40px 44px; }
-        body { font-family: "Noto Sans Ethiopic", sans-serif; color:#1d2421; font-size: 11.5px; line-height: 1.55; }
-        .brand { font-weight:700; color:#0f6e4f; font-size:13px; }
+        body { font-size: 11.5px; line-height: 1.55; }
         h1 { font-size: 19px; margin: 4px 0 2px; }
         .subtitle { color:#5b6661; font-size: 13px; margin-bottom: 14px; }
         .clause { margin: 0 0 10px; page-break-inside: avoid; }
@@ -20,7 +17,7 @@
         .en-text { white-space: pre-line; color:#5b6661; font-size: 10.5px; margin-top: 2px; }
         .signatures { width:100%; border-collapse:collapse; margin-top: 10px; }
         .signatures td { width:50%; vertical-align:top; padding: 12px 10px 4px 0; }
-        .line { border-bottom:1px solid #1d2421; height: 22px; }
+        .line { border-bottom:1px solid #14211b; height: 22px; }
         .label { color:#5b6661; font-size: 10.5px; }
         .page { page-break-before: always; }
         ol li { margin-bottom: 6px; }
@@ -28,7 +25,8 @@
     </style>
 </head>
 <body>
-    <div class="brand">{{ config('app.name') }}</div>
+    @include('pdf.band')
+    @include('pdf.brand')
     <h1>{{ $main['title'] }}</h1>
     @if ($second)
         <div class="subtitle">{{ $second['title'] }}</div>

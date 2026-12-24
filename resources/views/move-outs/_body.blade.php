@@ -1,7 +1,11 @@
 {{-- Shared deposit statement for the tenant web page and the PDF. $s comes from MoveOutStatement::for(). --}}
 @php($l = $s['locale'])
 <div class="receipt">
-    <div class="brand">{{ config('app.name') }}</div>
+    @if ($pdf ?? false)
+        @include('pdf.brand')
+    @else
+        <div class="brand">{{ config('app.name') }}</div>
+    @endif
     <div class="muted">{{ __('move_out.statement.title', [], $l) }}</div>
 
     <table class="details">
