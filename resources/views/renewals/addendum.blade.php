@@ -8,10 +8,10 @@
         h1 { font-size: 20px; margin: 6px 0 14px; }
         table { margin: 12px 0; }
         th, td { padding:7px 0; }
-        th { color:#5b6661; font-weight:400; width:40%; }
+        th { color:#5e5e6b; font-weight:400; width:40%; }
         .sign { width:100%; margin-top: 48px; }
         .sign td { border:0; width:50%; padding-top: 36px; }
-        .line { border-top:1px solid #14211b; padding-top:4px; width: 85%; }
+        .line { border-top:1px solid #17171f; padding-top:4px; width: 85%; }
     </style>
 </head>
 <body>

@@ -8,7 +8,7 @@
         h1 { font-size: 18px; margin: 18px 0 10px; }
         table { margin: 10px 0; }
         td { padding:6px 0; }
-        .sign { margin-top: 44px; border-top:1px solid #14211b; width: 45%; padding-top: 4px; }
+        .sign { margin-top: 44px; border-top:1px solid #17171f; width: 45%; padding-top: 4px; }
         .page-break { page-break-after: always; }
     </style>
 </head>

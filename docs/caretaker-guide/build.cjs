@@ -15,38 +15,38 @@ const part = (title, steps, pic, tips = []) => `<div class="part"><div><h2>${tit
 
 const html = `<!doctype html><html lang="am"><meta charset="utf-8"><title>ኪራይ፦ የጠባቂዎች መመሪያ</title><style>
 @page{size:${W}px ${H}px;margin:0}*{box-sizing:border-box;margin:0;padding:0}
-body{width:${W}px;height:${H}px;overflow:hidden;font-family:"Noto Sans Ethiopic",sans-serif;color:#14211b;background:#f4f6f4;font-size:30px;line-height:1.45;display:flex;flex-direction:column}
-header{background:linear-gradient(140deg,#0f6348,#0a3b2c 62%);color:#fff;padding:34px 56px 30px;border-bottom:4px solid #d9a94a}
-h1{font-size:54px;line-height:1.25}header p{font-size:31px;color:#cfe0d8}
+body{width:${W}px;height:${H}px;overflow:hidden;font-family:"Noto Sans Ethiopic",sans-serif;color:#17171f;background:#fff;font-size:30px;line-height:1.45;display:flex;flex-direction:column}
+header{background:#d3e4ff;padding:34px 56px 30px}
+h1{font-size:54px;line-height:1.25}header p{font-size:31px;color:#5e5e6b}
 main{flex:1;padding:24px 56px 0;display:flex;flex-direction:column;gap:20px}
 .part{display:grid;grid-template-columns:1fr 400px;gap:36px;align-items:start}
-h2{font-size:38px;line-height:1.3;color:#0f6e4f;margin-bottom:12px}q{quotes:none;font-weight:700}
+h2{font-size:38px;line-height:1.3;color:#1b55f0;margin-bottom:12px}q{quotes:none;font-weight:700}
 ol{list-style:none;counter-reset:n}ol li{counter-increment:n;position:relative;padding-left:58px;margin-bottom:12px}
 ol li:before{content:counter(n);position:absolute;left:0;top:1px}ol li:before,.mark{width:42px;height:42px;border-radius:50%;background:#c2410c;color:#fff;font:700 25px/42px sans-serif;text-align:center}
 .mark{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #fff}
-.shot{position:relative;width:400px;overflow:hidden;border-radius:20px;outline:2px solid #b9c4be;background:#fff}.shot img{position:absolute;left:0;width:400px}
-.tip{background:#e2f1e9;border-radius:18px;padding:14px 20px;font-size:27px;margin-top:12px}
-.login{background:#fff;border-radius:22px;padding:16px 30px}
+.shot{position:relative;width:400px;overflow:hidden;border-radius:20px;outline:2px solid #c9c9d2;background:#fff}.shot img{position:absolute;left:0;width:400px}
+.tip{background:#eaf1ff;border-radius:18px;padding:14px 20px;font-size:27px;margin-top:12px}
+.login{background:#f5f6f9;border-radius:22px;padding:16px 30px}
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:22px}.rules div{border-radius:22px;padding:22px 28px;font-size:28px}
 .rules h2{font-size:32px;margin-bottom:6px}.rules ul{list-style:none}.rules li{padding-left:28px;position:relative;margin-bottom:6px}.rules li:before{content:"•";position:absolute;left:4px}
-.do{background:#e2f1e9}.no{background:#fdf0e2}.no h2{color:#a8380a}
-footer{background:#0a3b2c;color:#fff;font-size:32px;font-weight:700;padding:22px 56px;margin-top:20px}
+.do{background:#e1f5ec}.do h2{color:#0b5a41}.no{background:#ffede3}.no h2{color:#8f2f06}
+footer{background:#1b55f0;color:#fff;font-size:32px;font-weight:700;padding:22px 56px;margin-top:20px}
 </style><body><header><h1>ኪራይ፦ የጠባቂዎች መመሪያ</h1><p>ክፍያና ጥገና በስልክዎ ይመዝግቡ</p></header><main>
 <div class="login"><h2>መጀመሪያ ይግቡ</h2>አከራዩ ሲያክሉዎት SMS ይደርስዎታል። መተግበሪያውን ከፍተው በዚያው ስልክ ቁጥር ይግቡ። በSMS የሚደርስዎትን ባለ 6 አሃዝ ኮድ ያስገቡ።</div>
 ${part('ኪራይ ሲቀበሉ', [
-    'ከታች <q>ኪራይ</q>፣ ከዚያ የከፈሉትን ተከራይ ይንኩ።',
+    'ከታች <q>ክፍያዎች</q>፣ ከዚያ የከፈሉትን ተከራይ ይንኩ።',
     'የተከፈለውን መጠን ያስገቡ።',
     'የክፍያ ዘዴውን ይምረጡ።',
-    'አረጋግጠው <q>ክፍያ መዝግብ</q> ይንኩ። ተከራዩ ደረሰኝ ይደርሳቸዋል።',
-  ], shot('paynew', [68, 722], [[2, 300, 212], [3, 215, 337], [4, 345, 683]]), [
-    'የቴሌብር ወይም የባንክ SMS ካለዎት <q>የክፍያ SMS ይለጥፉ</q> ይንኩ፤ ቅጹ በራሱ ይሞላል።',
-    'ያልከፈለ ተከራይ ለማስታወስ፦ <q>መነሻ</q> → <q>የዘገዩ ተከራዮች</q> → <q>ወዳጃዊ ማስታወሻ</q>።',
+    'አረጋግጠው ከታች <q>መዝግብ</q> የሚለውን ይንኩ። ተከራዩ ደረሰኝ ይደርሳቸዋል።',
+  ], shot('paynew', [172, 844], [[2, 300, 238], [3, 236, 455], [4, 345, 806]]), [
+    'የቴሌብር ወይም የባንክ SMS ካለዎት ከተከራዩ ስም አጠገብ ያለውን የመለጠፊያ ምልክት ይንኩ፤ ቅጹ በራሱ ይሞላል።',
+    'ያልከፈለ ተከራይ ለማስታወስ፦ <q>መነሻ</q> → <q>አስታውስ</q> → <q>ወዳጃዊ ማስታወሻ</q>።',
   ])}
 ${part('ጥገና ሲኖር', [
-    'ከታች <q>ጥገና</q> ይንኩ። አዲስ ከሆነ <q>ጥገና መዝግብ</q> ይንኩ።',
+    'ከታች <q>ጥገና</q> ይንኩ። አዲስ ከሆነ ከላይ <q>+</q> ይንኩ።',
     'ጥገናውን ከፍተው ፎቶ ይጨምሩ።',
     'ሲያልቅ <q>ተጠናቋል በል</q> ይንኩ።',
-  ], shot('repair', [60, 412], [[2, 240, 314], [3, 345, 376]]))}
+  ], shot('repair', [86, 438], [[2, 238, 320], [3, 345, 394]]))}
 <div class="rules"><div class="do"><h2>ያስታውሱ</h2><ul><li>ገንዘብ ሲቀበሉ ወዲያው ይመዝግቡ። ኢንተርኔት ባይኖርም ይቻላል።</li><li>ከተሳሳቱ ወዲያው ለአከራዩ ይንገሩ። የተመዘገበ ክፍያ መሰረዝ የሚችሉት አከራዩ ብቻ ናቸው።</li></ul></div>
 <div class="no"><h2>አያድርጉ</h2><ul><li>የመግቢያ ኮድዎን ለማንም አይንገሩ።</li><li>የተከራዮችን ስልክ ቁጥርና መረጃ ለሌላ ሰው አይስጡ።</li><li>ክፍያው መፈጸሙን ሳያረጋግጡ አይመዝግቡ።</li></ul></div></div>
 </main><footer>እገዛ ይፈልጋሉ? ይደውሉ፦ ${phone || '____________________'}</footer></body></html>`;

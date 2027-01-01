@@ -7,18 +7,18 @@ const ask = (...a) => `<table>${a.map(([am, en]) => `<tr><td><b lang="am">${am}<
 
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Kiray: first visit sheet</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box;margin:0;padding:0}
-body{width:210mm;height:297mm;overflow:hidden;font:10.4pt/1.42 Inter,"Noto Sans Ethiopic",sans-serif;color:#14211b;display:flex;flex-direction:column}
-header{border-bottom:.6mm solid #0f6e4f;margin:9mm 13mm 0;padding-bottom:3mm;display:flex;justify-content:space-between;align-items:end}
-h1{font-size:19pt;line-height:1.2;color:#0f6e4f}header p{color:#4d5853}
+body{width:210mm;height:297mm;overflow:hidden;font:10.4pt/1.42 Inter,"Noto Sans Ethiopic",sans-serif;color:#17171f;display:flex;flex-direction:column}
+header{border-bottom:.6mm solid #1b55f0;margin:9mm 13mm 0;padding-bottom:3mm;display:flex;justify-content:space-between;align-items:end}
+h1{font-size:19pt;line-height:1.2;color:#1b55f0}header p{color:#5e5e6b}
 main{flex:1;padding:4mm 13mm 0;display:flex;flex-direction:column;gap:3.6mm}
-.fields{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:5mm}.fields div{border-bottom:.25mm solid #7b8781;height:8mm;display:flex;align-items:end;color:#4d5853;font-size:9.4pt;padding-bottom:.6mm}
+.fields{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:5mm}.fields div{border-bottom:.25mm solid #8b8b98;height:8mm;display:flex;align-items:end;color:#5e5e6b;font-size:9.4pt;padding-bottom:.6mm}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
-h2{font-size:12.5pt;color:#0f6e4f;margin-bottom:1.2mm}h2 span{font-weight:400;font-size:9.6pt;color:#4d5853}
-ul{list-style:none}li{position:relative;padding-left:6.5mm;margin-bottom:1.1mm}li:before{content:"";position:absolute;left:0;top:.7mm;width:3.7mm;height:3.7mm;border:.35mm solid #0f6e4f;border-radius:.7mm}
-.say{background:#e7f3ed;border-radius:2mm;padding:2.4mm 3.5mm}
-table{width:100%;border-collapse:collapse}td{border-bottom:.25mm solid #b9c4be;padding:1.3mm 0;vertical-align:top}td:first-child{width:58%;padding-right:4mm}td b,td i{display:block}td b{font-weight:600}td i{font-style:normal;color:#4d5853;font-size:9.2pt}
-.stuck{border:.25mm solid #7b8781;border-radius:2mm;height:19mm;padding:1.6mm 3mm;color:#4d5853;font-size:9.4pt}
-footer{margin:3mm 13mm 8mm;background:#fdf0e2;border-radius:2mm;padding:2.4mm 3.5mm}
+h2{font-size:12.5pt;color:#1b55f0;margin-bottom:1.2mm}h2 span{font-weight:400;font-size:9.6pt;color:#5e5e6b}
+ul{list-style:none}li{position:relative;padding-left:6.5mm;margin-bottom:1.1mm}li:before{content:"";position:absolute;left:0;top:.7mm;width:3.7mm;height:3.7mm;border:.35mm solid #1b55f0;border-radius:.7mm}
+.say{background:#eaf1ff;border-radius:2mm;padding:2.4mm 3.5mm}
+table{width:100%;border-collapse:collapse}td{border-bottom:.25mm solid #c9c9d2;padding:1.3mm 0;vertical-align:top}td:first-child{width:58%;padding-right:4mm}td b,td i{display:block}td b{font-weight:600}td i{font-style:normal;color:#5e5e6b;font-size:9.2pt}
+.stuck{border:.25mm solid #8b8b98;border-radius:2mm;height:19mm;padding:1.6mm 3mm;color:#5e5e6b;font-size:9.4pt}
+footer{margin:3mm 13mm 8mm;background:#ffede3;border-radius:2mm;padding:2.4mm 3.5mm}
 </style><body><header><div><h1>First visit to a landlord</h1><p>About one hour. Let them hold the phone and do the tapping.</p></div><p>Kiray pilot</p></header><main>
 <div class="fields"><div>Landlord</div><div>Date</div><div>Number of homes</div></div>
 <div class="two"><section><h2>Before you go</h2>${ticks(

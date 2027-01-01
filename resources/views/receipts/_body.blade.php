@@ -15,8 +15,8 @@
         </div>
     </div>
 
+    <div class="from muted">{{ __('payments.receipt.received_from', ['name' => $r['tenant_name']], $r['locale']) }}</div>
     <div class="amount">{{ $r['amount'] }}</div>
-    <div class="muted center">{{ __('payments.receipt.received_from', ['name' => $r['tenant_name']], $r['locale']) }}</div>
 
     <table class="details">
         @if ($r['unit'])

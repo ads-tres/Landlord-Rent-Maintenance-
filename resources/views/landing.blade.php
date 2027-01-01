@@ -7,31 +7,33 @@
     <meta name="description" content="{{ __('landing.tagline') }}">
     @include('web.style')
     <style>
-        .wrap { max-width:1000px; }
-        header { display:flex; justify-content:space-between; align-items:center; padding:4px 0 16px; }
-        .lang { color:#0f6e4f; font-weight:600; text-decoration:none; background:#fff; border:1px solid #cfd7d2; border-radius:999px; padding:6px 16px; }
-        .hero { display:grid; gap:28px; padding:32px 24px 18px; border-radius:28px; }
-        .hero h1 { font-size:clamp(1.75rem,5vw,2.7rem); line-height:1.25; margin:0 0 12px; }
-        .tagline { font-size:1.15rem; color:#cfe0d8; margin:0; }
+        .wrap { max-width:1040px; }
+        header { display:flex; justify-content:space-between; align-items:center; padding:0 0 20px; }
+        .lang { color:#17171f; font-weight:600; text-decoration:none; border:1px solid #c9c9d2; border-radius:12px; padding:8px 16px; }
+        .hero { position:relative; overflow:hidden; display:grid; gap:28px; margin:0; padding:32px 24px 0; border-radius:24px; background:#d3e4ff; }
+        .hero > * { position:relative; }
+        .hero h1 { font-size:clamp(1.9rem,5vw,2.9rem); line-height:1.2; margin:0 0 12px; }
+        .tagline { font-size:1.15rem; margin:0; }
         .hero .btn, form .btn { display:inline-block; width:auto; padding:14px 26px; }
-        .hero .btn { background:#d9a94a; color:#14211b; margin-top:24px; }
-        .hero .btn:hover { background:#e6bd68; }
-        .phone { display:block; width:min(260px,76%); height:auto; aspect-ratio:480/800; object-fit:cover; object-position:top; margin:0 auto; border:6px solid #062a1f; border-bottom:0; border-radius:28px 28px 0 0; }
-        section { padding:32px 0 0; }
-        h2 { font-size:1.4rem; margin:0 0 14px; }
-        .problems, .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin:0; padding:0; list-style:none; }
-        .problems li { padding:4px 0 4px 26px; position:relative; }
-        .problems li:before, .grid h3:before { content:""; position:absolute; left:4px; top:12px; width:9px; height:9px; background:#d9a94a; transform:rotate(45deg); }
+        .hero .btn { margin-top:24px; }
+        .hero .scene { position:absolute; left:0; bottom:0; height:190px; margin:0; }
+        .phone { display:block; width:min(260px,76%); height:auto; aspect-ratio:480/800; object-fit:cover; object-position:top; margin:0 auto; border:6px solid #17171f; border-bottom:0; border-radius:28px 28px 0 0; }
+        section { padding:40px 0 0; }
+        h2 { font-size:1.5rem; margin:0 0 16px; }
+        .problems, .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin:0; padding:0; list-style:none; }
+        .problems li { padding:0 0 0 24px; position:relative; }
+        .problems li:before { content:""; position:absolute; left:2px; top:7px; width:10px; height:10px; border-radius:3px; background:#e8733c; }
         .grid .card { margin:0; }
-        .grid h3 { position:relative; padding-left:26px; margin:0 0 6px; font-size:1.05rem; }
-        .grid h3:before { top:8px; }
-        .grid p { margin:0; color:#5b6661; }
+        .grid h3 { margin:0 0 6px; font-size:1.05rem; font-weight:600; }
+        .grid p { margin:0; color:#5e5e6b; }
         #join .card { max-width:620px; margin:0 auto; padding:24px; }
-        .small { font-size:.85rem; color:#5b6661; }
-        footer { padding:24px 0 40px; color:#5b6661; font-size:.85rem; }
+        .small { font-size:.85rem; color:#5e5e6b; }
+        footer { padding:28px 0 40px; color:#5e5e6b; font-size:.85rem; }
         @media (min-width:760px) {
-            .hero { grid-template-columns:1.25fr 1fr; align-items:center; padding:0 48px 18px; }
-            .phone { width:270px; margin-top:44px; aspect-ratio:480/720; }
+            .hero { grid-template-columns:1.25fr 1fr; padding:0 48px; }
+            .hero .words { padding:52px 0 230px; }
+            .hero .scene { width:56%; height:210px; }
+            .phone { width:280px; align-self:end; margin-top:44px; }
         }
     </style>
 </head>
@@ -43,7 +45,8 @@
     </header>
 
     <div class="hero">
-        <div>
+        @include('web.scene')
+        <div class="words">
             <h1>{{ __('landing.title') }}</h1>
             <p class="tagline">{{ __('landing.tagline') }}</p>
             <a class="btn" href="#join">{{ __('landing.cta') }}</a>
