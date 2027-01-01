@@ -7,9 +7,9 @@
     @include('web.style')
     <style>
         .wrap { max-width:560px; }
-        .rent { font-size:1.6rem; font-weight:700; color:#0f6e4f; }
+        .rent { font-size:1.6rem; font-weight:600; }
         .photos { display:flex; gap:8px; overflow-x:auto; margin-bottom:12px; }
-        .photos img { height:200px; border-radius:18px; }
+        .photos img { height:220px; border-radius:16px; }
     </style>
 </head>
 <body>

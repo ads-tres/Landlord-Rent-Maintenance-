@@ -9,19 +9,19 @@
     <style>
         body { font-size: 11.5px; line-height: 1.55; }
         h1 { font-size: 19px; margin: 4px 0 2px; }
-        .subtitle { color:#5b6661; font-size: 13px; margin-bottom: 14px; }
+        .subtitle { color:#5e5e6b; font-size: 13px; margin-bottom: 14px; }
         .clause { margin: 0 0 10px; page-break-inside: avoid; }
         .clause h2 { font-size: 12.5px; margin: 0 0 2px; }
-        .clause h2 .en { font-weight: 400; color:#5b6661; }
+        .clause h2 .en { font-weight: 400; color:#5e5e6b; }
         .text { white-space: pre-line; }
-        .en-text { white-space: pre-line; color:#5b6661; font-size: 10.5px; margin-top: 2px; }
+        .en-text { white-space: pre-line; color:#5e5e6b; font-size: 10.5px; margin-top: 2px; }
         .signatures { width:100%; border-collapse:collapse; margin-top: 10px; }
         .signatures td { width:50%; vertical-align:top; padding: 12px 10px 4px 0; }
-        .line { border-bottom:1px solid #14211b; height: 22px; }
-        .label { color:#5b6661; font-size: 10.5px; }
+        .line { border-bottom:1px solid #17171f; height: 22px; }
+        .label { color:#5e5e6b; font-size: 10.5px; }
         .page { page-break-before: always; }
         ol li { margin-bottom: 6px; }
-        .disclaimer { margin-top: 18px; color:#5b6661; font-size: 9.5px; }
+        .disclaimer { margin-top: 18px; color:#5e5e6b; font-size: 9.5px; }
     </style>
 </head>
 <body>

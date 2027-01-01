@@ -9,9 +9,9 @@
         h2 { font-size: 14px; margin: 22px 0 6px; }
         table { }
         th, td { padding:6px 0; }
-        th { color:#5b6661; font-weight:400; }
-        .indent { padding-left: 16px; color:#5b6661; }
-        .note { margin-top: 26px; font-size: 10px; color:#5b6661; }
+        th { color:#5e5e6b; font-weight:400; }
+        .indent { padding-left: 16px; color:#5e5e6b; }
+        .note { margin-top: 26px; font-size: 10px; color:#5e5e6b; }
     </style>
 </head>
 <body>

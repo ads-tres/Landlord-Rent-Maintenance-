@@ -15,7 +15,10 @@
     @endif
 
     <div class="hero">
-        <div class="bar">@include('web.brand')</div>
+        <div class="sky">
+            <div class="bar">@include('web.brand')</div>
+            @include('web.scene')
+        </div>
         <h1>{{ $p['tenant'] ? __('portal.hello', ['name' => $p['tenant']], $l) : __('portal.title', [], $l) }}</h1>
         <div class="muted">{{ $p['unit'] }} · {{ $p['property'] }}</div>
     </div>

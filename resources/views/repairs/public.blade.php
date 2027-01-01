@@ -10,7 +10,10 @@
 <body>
 <div class="wrap">
     <div class="hero">
-        <div class="bar">@include('web.brand')</div>
+        <div class="sky">
+            <div class="bar">@include('web.brand')</div>
+            @include('web.scene')
+        </div>
         <h1>{{ __('repairs.page.title') }}</h1>
         <div class="muted">{{ $lease->unit->label }}@if ($lease->unit->property) · {{ $lease->unit->property->name }}@endif</div>
         <div class="muted">{{ __('repairs.page.hello', ['name' => $lease->tenant->full_name]) }}</div>
